@@ -55,6 +55,11 @@ export default async function MeHomePage() {
         </div>
       </section>
 
+      {/* Name story */}
+      <Reveal delay={20}>
+        <NameStorySection />
+      </Reveal>
+
       {/* Personal Thoughts */}
       <Reveal delay={40}>
         <section className="flex flex-col gap-[18px]">
@@ -233,11 +238,6 @@ export default async function MeHomePage() {
           </section>
         </Reveal>
       )}
-
-      {/* Name story */}
-      <Reveal delay={80}>
-        <NameStorySection />
-      </Reveal>
     </div>
   );
 }
