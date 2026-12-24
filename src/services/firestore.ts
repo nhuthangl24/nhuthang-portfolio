@@ -140,7 +140,15 @@ const DEFAULT_CV_FALLBACK = {
       order: 3,
     },
   ],
-  certifications: [],
+  certifications: [
+    {
+      id: "cert-hsk3",
+      name: "HSK 3 (Chinese Proficiency Test)",
+      issuer: "Chinese Testing International (CTI)",
+      year: "",
+      order: 1,
+    },
+  ],
 };
 
 export async function getCvData(includeHidden = false): Promise<{
@@ -181,7 +189,15 @@ export async function getCvData(includeHidden = false): Promise<{
       experiences: [],
       education: [],
       skills: [],
-      certifications: [],
+      certifications: [
+    {
+      id: "cert-hsk3",
+      name: "HSK 3 (Chinese Proficiency Test)",
+      issuer: "Chinese Testing International (CTI)",
+      year: "",
+      order: 1,
+    },
+  ],
     };
   }
 }

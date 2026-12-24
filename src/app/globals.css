@@ -295,6 +295,48 @@ html.dark .card-hover:hover {
 }
 
 /* Sticky Note styling matching design reference */
+.diary-sheet {
+  position: relative;
+  background-color: #FCFBF7;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(138, 118, 72, 0.13) 31px,
+    rgba(138, 118, 72, 0.13) 32px
+  );
+  background-position: 0 24px;
+  border: 1px solid #E6E0D0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05), 0 22px 40px -24px rgba(15, 23, 42, 0.25);
+}
+
+html.dark .diary-sheet {
+  background-color: #161513;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 31px,
+    rgba(255, 238, 195, 0.055) 31px,
+    rgba(255, 238, 195, 0.055) 32px
+  );
+  border-color: #2B2924;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 24px 44px -22px rgba(0, 0, 0, 0.85);
+}
+
+.diary-margin-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 34px;
+  width: 1px;
+  background: rgba(224, 49, 75, 0.22);
+  pointer-events: none;
+}
+
+html.dark .diary-margin-line {
+  background: rgba(255, 107, 129, 0.16);
+}
+
 .sticky-note-yellow {
   color: #2A2620;
   background-color: #FFF0AE;
