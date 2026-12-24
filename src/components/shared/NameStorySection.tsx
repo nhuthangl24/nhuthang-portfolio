@@ -258,7 +258,7 @@ export function NameStorySection() {
                 preserveAspectRatio="xMinYMid meet"
                 className="h-[88px] sm:h-[96px] w-auto max-w-full overflow-visible block"
                 role="img"
-                aria-label="Nthangl24 biến thành Nhu Thang Luu"
+                aria-label="Nthangl24 biến thành Như Thắng Lưu"
               >
                 <defs>
                   {/* Step 1: 2D pen trajectories writing Nthangl24 */}
@@ -328,7 +328,7 @@ export function NameStorySection() {
                     />
                   </mask>
 
-                  {/* Step 3: 2D pen trajectories writing missing "hu" and "uu" in red pen */}
+                  {/* Step 3: 2D pen trajectories writing missing "hư", accents "˘´", and "ưu" in red pen */}
                   <mask
                     id={`hm-hu-${k}`}
                     maskUnits="userSpaceOnUse"
@@ -341,8 +341,24 @@ export function NameStorySection() {
                       className="ink-nib"
                       pathLength={1}
                       strokeWidth="24"
-                      style={{ ["--at" as string]: "2.86s", ["--for" as string]: "0.60s" }}
+                      style={{ ["--at" as string]: "2.84s", ["--for" as string]: "0.58s" }}
                       d={nibs.hu}
+                    />
+                  </mask>
+                  <mask
+                    id={`hm-accents-${k}`}
+                    maskUnits="userSpaceOnUse"
+                    x="-20"
+                    y="-20"
+                    width={HANDLE_MORPH.viewWidth + 40}
+                    height="154"
+                  >
+                    <path
+                      className="ink-nib"
+                      pathLength={1}
+                      strokeWidth="20"
+                      style={{ ["--at" as string]: "3.42s", ["--for" as string]: "0.32s" }}
+                      d={nibs.thangAccents}
                     />
                   </mask>
                   <mask
@@ -357,7 +373,7 @@ export function NameStorySection() {
                       className="ink-nib"
                       pathLength={1}
                       strokeWidth="24"
-                      style={{ ["--at" as string]: "3.44s", ["--for" as string]: "0.56s" }}
+                      style={{ ["--at" as string]: "3.74s", ["--for" as string]: "0.56s" }}
                       d={nibs.uu}
                     />
                   </mask>
@@ -445,9 +461,12 @@ export function NameStorySection() {
                   </g>
                 </g>
 
-                {/* 6. Missing letters "hu" and "uu" written along 2D pen curves in red ink */}
+                {/* 6. Missing letters "hư", accents "˘´" on Thắng, and "ưu" written in red ink */}
                 <g mask={`url(#hm-hu-${k})`}>
                   <path d={HANDLE_MORPH.hu} fill="var(--pen-red)" />
+                </g>
+                <g mask={`url(#hm-accents-${k})`}>
+                  <path d={HANDLE_MORPH.thangAccents} fill="var(--pen-red)" />
                 </g>
                 <g mask={`url(#hm-uu-${k})`}>
                   <path d={HANDLE_MORPH.uu} fill="var(--pen-red)" />
@@ -462,7 +481,7 @@ export function NameStorySection() {
               <strong className="font-mono-code text-[14px]" style={{ color: "var(--ink)" }}>
                 nthangl24
               </strong>{" "}
-              — viết tắt từ <strong style={{ color: "var(--ink)" }}>Nhu Thang Luu</strong>. Khi tách
+              — viết tắt từ <strong style={{ color: "var(--ink)" }}>Như Thắng Lưu</strong>. Khi tách
               các chữ cái ra và điền thêm nét bút đỏ còn thiếu, cái tên đầy đủ sẽ hiện ra.
             </p>
           </figcaption>
