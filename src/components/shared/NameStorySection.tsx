@@ -485,8 +485,7 @@ export function NameStorySection() {
               <strong className="font-mono-code text-[14px]" style={{ color: "var(--ink)" }}>
                 24
               </strong>{" "}
-              là ngày sinh của mình. Khi số 24 nhường chỗ, các chữ cái tách ra và điền thêm nét bút
-              đỏ còn thiếu, cái tên đầy đủ sẽ hiện ra.
+              là ngày sinh của mình.
             </p>
           </figcaption>
         </figure>
