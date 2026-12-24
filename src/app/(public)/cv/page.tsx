@@ -119,20 +119,36 @@ export default async function CvPage() {
             className="rounded-[14px] p-6"
             style={{ background: "var(--surf)", border: "1px solid var(--line)" }}
           >
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3">
               <h2 className="m-0 font-display font-bold text-[18px] leading-[1.3]">Certifications</h2>
               {certifications.length === 0 ? (
                 <span style={{ color: "var(--mut)", fontSize: 14, lineHeight: 1.7 }}>
                   No certifications added yet.
                 </span>
               ) : (
-                <div className="flex flex-col gap-1.5" style={{ color: "var(--mut)", fontSize: 14, lineHeight: 1.7 }}>
+                <div className="flex flex-col gap-2.5">
                   {certifications.map((cert) => (
-                    <span key={cert.id}>
-                      {cert.name}
-                      {cert.issuer ? ` (${cert.issuer})` : ""}
-                      {cert.year ? ` · ${cert.year}` : ""}
-                    </span>
+                    <div
+                      key={cert.id}
+                      className="flex flex-col gap-1 rounded-[10px] px-3.5 py-2.5"
+                      style={{ background: "var(--soft)" }}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <b className="font-mono-code text-[13px]" style={{ color: "var(--ink)" }}>
+                          {cert.name}
+                        </b>
+                        {cert.year ? (
+                          <span className="font-mono-code text-[11px]" style={{ color: "var(--acc)" }}>
+                            {cert.year}
+                          </span>
+                        ) : null}
+                      </div>
+                      {cert.issuer ? (
+                        <span className="text-[12.5px] leading-[1.5]" style={{ color: "var(--mut)" }}>
+                          {cert.issuer}
+                        </span>
+                      ) : null}
+                    </div>
                   ))}
                 </div>
               )}

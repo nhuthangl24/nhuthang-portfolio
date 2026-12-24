@@ -123,28 +123,28 @@ const DEFAULT_CV_FALLBACK = {
   skills: [
     {
       id: "sk-net",
-      category: "Mạng & Hạ tầng",
+      category: "Networking & Infrastructure",
       items: ["TCP/IP", "Routing & Switching", "VLAN", "OSPF", "HSRP", "RSTP"],
       order: 1,
     },
     {
       id: "sk-sec",
-      category: "Bảo mật & Firewall",
+      category: "Security & Firewall",
       items: ["Firewall", "FortiGate NGFW", "pfSense", "IPsec VPN", "ACL", "Wazuh", "Snort"],
       order: 2,
     },
     {
       id: "sk-sys",
-      category: "Hệ thống & Công cụ",
-      items: ["Linux", "Windows Server (AD DS, DNS, DHCP)", "Checkmk", "ELK Stack", "Ansible", "EVE-NG", "PNETLab"],
+      category: "Systems & Tooling",
+      items: ["Linux", "Windows Server", "AD DS / DNS / DHCP", "Checkmk", "ELK Stack", "Ansible", "EVE-NG", "PNETLab"],
       order: 3,
     },
   ],
   certifications: [
     {
       id: "cert-hsk3",
-      name: "HSK 3 (Chinese Proficiency Test)",
-      issuer: "Chinese Testing International (CTI)",
+      name: "HSK 3",
+      issuer: "Chinese Proficiency Test · CTI",
       year: "",
       order: 1,
     },
@@ -192,8 +192,8 @@ export async function getCvData(includeHidden = false): Promise<{
       certifications: [
     {
       id: "cert-hsk3",
-      name: "HSK 3 (Chinese Proficiency Test)",
-      issuer: "Chinese Testing International (CTI)",
+      name: "HSK 3",
+      issuer: "Chinese Proficiency Test · CTI",
       year: "",
       order: 1,
     },
