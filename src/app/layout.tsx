@@ -5,7 +5,6 @@ import {
   Space_Grotesk,
   JetBrains_Mono,
   Patrick_Hand,
-  Great_Vibes,
 } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
@@ -28,12 +27,6 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["vietnamese", "latin"],
   weight: ["400", "600"],
   variable: "--font-jetbrains-mono",
-});
-
-const greatVibes = Great_Vibes({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400"],
-  variable: "--font-great-vibes",
 });
 
 const patrickHand = Patrick_Hand({
@@ -69,7 +62,7 @@ export default function RootLayout({
     <html
       lang="vi"
       suppressHydrationWarning
-      className={`${beVietnamPro.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${patrickHand.variable} ${greatVibes.variable}`}
+      className={`${beVietnamPro.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${patrickHand.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

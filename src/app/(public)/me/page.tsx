@@ -11,7 +11,7 @@ import { Reveal } from "@/components/shared/Reveal";
 import { MusicCardCover } from "@/components/shared/MusicCardCover";
 import { HandwritingGreeting, HandwritingUnderline } from "@/components/shared/HandwritingGreeting";
 import { BoilingDoodle, InkArrowNote } from "@/components/shared/HandwrittenDoodle";
-import { NameMorph } from "@/components/shared/NameMorph";
+import { NameStorySection } from "@/components/shared/NameStorySection";
 
 export const dynamic = "force-dynamic";
 
@@ -234,14 +234,9 @@ export default async function MeHomePage() {
         </Reveal>
       )}
 
-      {/* Sign-off */}
+      {/* Name story */}
       <Reveal delay={80}>
-        <section className="flex flex-col items-start gap-0 pt-4 pb-2">
-          <span className="font-hand text-[20px]" style={{ color: "var(--mut)" }}>
-            hẹn gặp lại ở góc này nhé,
-          </span>
-          <NameMorph />
-        </section>
+        <NameStorySection />
       </Reveal>
     </div>
   );

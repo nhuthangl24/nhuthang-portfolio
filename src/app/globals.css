@@ -11,6 +11,8 @@
   --soft: #E7EEFC;
   --ok: #0C6B41;
   --warn: #7A5200;
+  --pen-blue: #2B4ACB;
+  --pen-red: #E0314B;
 }
 
 html.dark {
@@ -24,6 +26,8 @@ html.dark {
   --soft: #1F1F1F;
   --ok: #5FD39A;
   --warn: #F2C94C;
+  --pen-blue: #7CA2FF;
+  --pen-red: #FF6B81;
   color-scheme: dark;
 }
 
@@ -167,6 +171,68 @@ html.dark .card-hover:hover {
   }
 }
 
+/* Handwriting morph choreography (slide to make room, shed digits/stems) */
+.ink-slide {
+  transform: translateX(var(--dx, 0px));
+}
+.is-waiting .ink-slide {
+  transform: translateX(0px);
+}
+.is-writing .ink-slide {
+  animation: ink-make-room var(--slide-for, 560ms) var(--slide-at, 1.55s) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.ink-leaves {
+  opacity: 0;
+  transform: translate(10px, -14px);
+}
+.is-waiting .ink-leaves {
+  opacity: 1;
+  transform: none;
+}
+.is-writing .ink-leaves {
+  animation: ink-leave 380ms var(--leave-at, 1.5s) ease-in backwards;
+}
+
+.ink-shed {
+  opacity: 0;
+}
+.is-waiting .ink-shed {
+  opacity: 1;
+}
+.is-writing .ink-shed {
+  animation: ink-shed-fade 220ms var(--shed-at, 1.58s) ease-out backwards;
+}
+
+@keyframes ink-make-room {
+  from {
+    transform: translateX(0px);
+  }
+  to {
+    transform: translateX(var(--dx, 0px));
+  }
+}
+
+@keyframes ink-leave {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(10px, -14px);
+  }
+}
+
+@keyframes ink-shed-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 /* 3-frame boiling line doodle animation (inspired by chisphung.github.io/styles/doodle.css) */
 .doodle-boil .doodle-frame-1,
 .doodle-boil .doodle-frame-2,
@@ -212,6 +278,9 @@ html.dark .card-hover:hover {
   .btn-interactive,
   .is-writing .ink-nib,
   .is-erasing .ink-nib,
+  .is-writing .ink-slide,
+  .is-writing .ink-leaves,
+  .is-writing .ink-shed,
   .doodle-boil .doodle-frame-1,
   .doodle-boil .doodle-frame-2,
   .doodle-boil .doodle-frame-3,
