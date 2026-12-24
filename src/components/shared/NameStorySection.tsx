@@ -30,14 +30,16 @@ export function NameStorySection() {
   const handleReplay = () => {
     setWriting(false);
     requestAnimationFrame(() => {
-      setReplayKey((k) => k + 1);
-      setWriting(true);
+      requestAnimationFrame(() => {
+        setReplayKey((prev) => prev + 1);
+        setWriting(true);
+      });
     });
   };
 
   const stateCls = writing ? "is-writing" : "is-waiting";
   const k = `${uid}-${replayKey}`;
-  const { pos } = HANDLE_MORPH;
+  const { pos, nibs } = HANDLE_MORPH;
 
   return (
     <section ref={sectionRef} className="flex flex-col gap-6">
@@ -98,70 +100,69 @@ export function NameStorySection() {
                   <mask
                     id={`vi-T-${k}`}
                     maskUnits="userSpaceOnUse"
-                    x="-10"
-                    y="-10"
-                    width={VI_NAME.viewWidth + 20}
-                    height={VI_NAME.viewHeight + 20}
+                    x="-20"
+                    y="-20"
+                    width={VI_NAME.viewWidth + 40}
+                    height={VI_NAME.viewHeight + 40}
                   >
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="120"
-                      style={{ ["--at" as string]: "0.05s", ["--for" as string]: "0.28s" }}
-                      d={`M 0 55 L ${VI_NAME.xTEnd + 4} 55`}
+                      strokeWidth="28"
+                      style={{ ["--at" as string]: "0.08s", ["--for" as string]: "0.42s" }}
+                      d={VI_NAME.nibs.T}
                     />
                   </mask>
                   <mask
                     id={`vi-hang-${k}`}
                     maskUnits="userSpaceOnUse"
-                    x="-10"
-                    y="-10"
-                    width={VI_NAME.viewWidth + 20}
-                    height={VI_NAME.viewHeight + 20}
+                    x="-20"
+                    y="-20"
+                    width={VI_NAME.viewWidth + 40}
+                    height={VI_NAME.viewHeight + 40}
                   >
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "0.32s", ["--for" as string]: "0.62s" }}
-                      d={`M ${VI_NAME.xHangStart - 4} 60 L ${VI_NAME.xHangEnd + 6} 60`}
+                      strokeWidth="24"
+                      style={{ ["--at" as string]: "0.48s", ["--for" as string]: "0.92s" }}
+                      d={VI_NAME.nibs.hang}
                     />
                   </mask>
                   <mask
                     id={`vi-breve-${k}`}
                     maskUnits="userSpaceOnUse"
-                    x="-10"
-                    y="-10"
-                    width={VI_NAME.viewWidth + 20}
-                    height={VI_NAME.viewHeight + 20}
+                    x="-20"
+                    y="-20"
+                    width={VI_NAME.viewWidth + 40}
+                    height={VI_NAME.viewHeight + 40}
                   >
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="30"
-                      style={{ ["--at" as string]: "0.98s", ["--for" as string]: "0.18s" }}
-                      d={`M ${VI_NAME.xAccent - 16} 34 L ${VI_NAME.xAccent + 16} 34`}
+                      strokeWidth="18"
+                      style={{ ["--at" as string]: "1.44s", ["--for" as string]: "0.24s" }}
+                      d={VI_NAME.nibs.breve}
                     />
                   </mask>
                   <mask
                     id={`vi-acute-${k}`}
                     maskUnits="userSpaceOnUse"
-                    x="-10"
-                    y="-10"
-                    width={VI_NAME.viewWidth + 20}
-                    height={VI_NAME.viewHeight + 20}
+                    x="-20"
+                    y="-20"
+                    width={VI_NAME.viewWidth + 40}
+                    height={VI_NAME.viewHeight + 40}
                   >
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="26"
-                      style={{ ["--at" as string]: "1.18s", ["--for" as string]: "0.2s" }}
-                      d={`M ${VI_NAME.xAccent - 10} 30 L ${VI_NAME.xAccent + 14} 14`}
+                      strokeWidth="18"
+                      style={{ ["--at" as string]: "1.70s", ["--for" as string]: "0.24s" }}
+                      d={VI_NAME.nibs.acute}
                     />
                   </mask>
                 </defs>
 
-                {/* delicate ruled notebook baseline */}
                 <line
                   x1="0"
                   y1={VI_NAME.baselineY}
@@ -210,7 +211,7 @@ export function NameStorySection() {
                       className="ink-nib"
                       pathLength={1}
                       strokeWidth="26"
-                      style={{ ["--at" as string]: "1.28s", ["--for" as string]: "0.32s" }}
+                      style={{ ["--at" as string]: "1.82s", ["--for" as string]: "0.38s" }}
                       d="M 0 20 L 34 2"
                     />
                   </mask>
@@ -260,109 +261,108 @@ export function NameStorySection() {
                 aria-label="Nthangl24 biến thành Nhu Thang Luu"
               >
                 <defs>
-                  {/* Step 1: initial writing of Nthangl24 (local-space masks so sliding never clips) */}
-                  <mask id={`hm-N-${k}`} maskUnits="userSpaceOnUse" x="-10" y="-10" width="110" height="134">
+                  {/* Step 1: 2D pen trajectories writing Nthangl24 */}
+                  <mask id={`hm-N-${k}`} maskUnits="userSpaceOnUse" x="-20" y="-20" width="130" height="154">
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "0.25s", ["--for" as string]: "0.22s" }}
-                      d="M 0 57 L 86 57"
+                      strokeWidth="28"
+                      style={{ ["--at" as string]: "0.20s", ["--for" as string]: "0.38s" }}
+                      d={nibs.N}
                     />
                   </mask>
-                  <mask id={`hm-t0-${k}`} maskUnits="userSpaceOnUse" x="-15" y="-10" width="60" height="134">
+                  <mask id={`hm-t0-${k}`} maskUnits="userSpaceOnUse" x="-25" y="-20" width="80" height="154">
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "0.47s", ["--for" as string]: "0.10s" }}
-                      d="M -6 57 L 28 57"
+                      strokeWidth="24"
+                      style={{ ["--at" as string]: "0.56s", ["--for" as string]: "0.16s" }}
+                      d={nibs.t0}
                     />
                   </mask>
-                  <mask id={`hm-hang-${k}`} maskUnits="userSpaceOnUse" x="-15" y="-10" width="170" height="134">
+                  <mask id={`hm-hang-${k}`} maskUnits="userSpaceOnUse" x="-25" y="-20" width="190" height="154">
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "0.57s", ["--for" as string]: "0.34s" }}
-                      d="M -8 57 L 140 57"
+                      strokeWidth="24"
+                      style={{ ["--at" as string]: "0.70s", ["--for" as string]: "0.64s" }}
+                      d={nibs.hang}
                     />
                   </mask>
-                  <mask id={`hm-l0-${k}`} maskUnits="userSpaceOnUse" x="-15" y="-10" width="60" height="134">
+                  <mask id={`hm-l0-${k}`} maskUnits="userSpaceOnUse" x="-25" y="-20" width="80" height="154">
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "0.91s", ["--for" as string]: "0.10s" }}
-                      d="M -8 57 L 28 57"
+                      strokeWidth="24"
+                      style={{ ["--at" as string]: "1.32s", ["--for" as string]: "0.18s" }}
+                      d={nibs.l0}
                     />
                   </mask>
-                  <mask id={`hm-24-${k}`} maskUnits="userSpaceOnUse" x="-15" y="-10" width="130" height="134">
+                  <mask id={`hm-24-${k}`} maskUnits="userSpaceOnUse" x="-25" y="-20" width="150" height="154">
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "1.01s", ["--for" as string]: "0.24s" }}
-                      d="M -4 57 L 102 57"
-                    />
-                  </mask>
-
-                  {/* Step 2: capital T and capital L unfurling as t and l slide into place */}
-                  <mask id={`hm-T1-${k}`} maskUnits="userSpaceOnUse" x="-15" y="-10" width="85" height="134">
-                    <path
-                      className="ink-nib"
-                      pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "1.82s", ["--for" as string]: "0.32s" }}
-                      d={`M -4 55 L ${pos.w_T1 + 6} 55`}
-                    />
-                  </mask>
-                  <mask id={`hm-L1-${k}`} maskUnits="userSpaceOnUse" x="-15" y="-10" width="90" height="134">
-                    <path
-                      className="ink-nib"
-                      pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "1.86s", ["--for" as string]: "0.34s" }}
-                      d={`M -4 55 L ${pos.w_L1 + 6} 55`}
+                      strokeWidth="26"
+                      style={{ ["--at" as string]: "1.48s", ["--for" as string]: "0.40s" }}
+                      d={nibs.digits24}
                     />
                   </mask>
 
-                  {/* Step 3: red pen writing missing "hu" and "uu" into the opened gaps */}
+                  {/* Step 2: 2D pen trajectories unfurling capital T and L while gliding */}
+                  <mask id={`hm-T1-${k}`} maskUnits="userSpaceOnUse" x="-25" y="-20" width="105" height="154">
+                    <path
+                      className="ink-nib"
+                      pathLength={1}
+                      strokeWidth="28"
+                      style={{ ["--at" as string]: "2.50s", ["--for" as string]: "0.46s" }}
+                      d={nibs.T1}
+                    />
+                  </mask>
+                  <mask id={`hm-L1-${k}`} maskUnits="userSpaceOnUse" x="-25" y="-20" width="110" height="154">
+                    <path
+                      className="ink-nib"
+                      pathLength={1}
+                      strokeWidth="28"
+                      style={{ ["--at" as string]: "2.46s", ["--for" as string]: "0.48s" }}
+                      d={nibs.L1}
+                    />
+                  </mask>
+
+                  {/* Step 3: 2D pen trajectories writing missing "hu" and "uu" in red pen */}
                   <mask
                     id={`hm-hu-${k}`}
                     maskUnits="userSpaceOnUse"
-                    x="-10"
-                    y="-10"
-                    width={HANDLE_MORPH.viewWidth + 20}
-                    height="134"
+                    x="-20"
+                    y="-20"
+                    width={HANDLE_MORPH.viewWidth + 40}
+                    height="154"
                   >
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "2.22s", ["--for" as string]: "0.44s" }}
-                      d={`M ${pos.x1_hu - 6} 57 L ${pos.x1_hu_end + 6} 57`}
+                      strokeWidth="24"
+                      style={{ ["--at" as string]: "2.86s", ["--for" as string]: "0.60s" }}
+                      d={nibs.hu}
                     />
                   </mask>
                   <mask
                     id={`hm-uu-${k}`}
                     maskUnits="userSpaceOnUse"
-                    x="-10"
-                    y="-10"
-                    width={HANDLE_MORPH.viewWidth + 20}
-                    height="134"
+                    x="-20"
+                    y="-20"
+                    width={HANDLE_MORPH.viewWidth + 40}
+                    height="154"
                   >
                     <path
                       className="ink-nib"
                       pathLength={1}
-                      strokeWidth="130"
-                      style={{ ["--at" as string]: "2.68s", ["--for" as string]: "0.42s" }}
-                      d={`M ${pos.x1_uu - 4} 57 L ${pos.x1_end + 6} 57`}
+                      strokeWidth="24"
+                      style={{ ["--at" as string]: "3.44s", ["--for" as string]: "0.56s" }}
+                      d={nibs.uu}
                     />
                   </mask>
                 </defs>
 
-                {/* delicate ruled notebook baseline */}
                 <line
                   x1="0"
                   y1={HANDLE_MORPH.baselineY}
@@ -373,22 +373,22 @@ export function NameStorySection() {
                   strokeDasharray="4 4"
                 />
 
-                {/* 1. Anchor "N" (stays at left) */}
+                {/* 1. Anchor "N" */}
                 <g mask={`url(#hm-N-${k})`}>
                   <path d={HANDLE_MORPH.N} fill="var(--pen-blue)" />
                 </g>
 
-                {/* 2. "t" slides right and unfurls into capital "T" */}
+                {/* 2. "t" glides smoothly right and writes into capital "T" */}
                 <g transform={`translate(${pos.x0_t}, 0)`}>
                   <g
                     className="ink-slide"
                     style={{
                       ["--dx" as string]: `${(pos.x1_T - pos.x0_t).toFixed(2)}px`,
-                      ["--slide-at" as string]: "1.70s",
-                      ["--slide-for" as string]: "560ms",
+                      ["--slide-at" as string]: "2.32s",
+                      ["--slide-for" as string]: "780ms",
                     }}
                   >
-                    <g className="ink-shed" style={{ ["--shed-at" as string]: "1.74s" }}>
+                    <g className="ink-shed" style={{ ["--shed-at" as string]: "2.36s" }}>
                       <g mask={`url(#hm-t0-${k})`}>
                         <path d={HANDLE_MORPH.t0} fill="var(--pen-blue)" />
                       </g>
@@ -399,14 +399,14 @@ export function NameStorySection() {
                   </g>
                 </g>
 
-                {/* 3. Connected cursive "hang" glides right intact */}
+                {/* 3. Connected cursive "hang" glides right with organic wave stagger */}
                 <g transform={`translate(${pos.x0_hang}, 0)`}>
                   <g
                     className="ink-slide"
                     style={{
                       ["--dx" as string]: `${(pos.x1_hang - pos.x0_hang).toFixed(2)}px`,
-                      ["--slide-at" as string]: "1.70s",
-                      ["--slide-for" as string]: "560ms",
+                      ["--slide-at" as string]: "2.32s",
+                      ["--slide-for" as string]: "780ms",
                     }}
                   >
                     <g mask={`url(#hm-hang-${k})`}>
@@ -415,17 +415,17 @@ export function NameStorySection() {
                   </g>
                 </g>
 
-                {/* 4. "l" slides right and unfurls into capital "L" */}
+                {/* 4. "l" leads the glide slightly earlier (2.26s) and unfurls into capital "L" */}
                 <g transform={`translate(${pos.x0_l}, 0)`}>
                   <g
                     className="ink-slide"
                     style={{
                       ["--dx" as string]: `${(pos.x1_L - pos.x0_l).toFixed(2)}px`,
-                      ["--slide-at" as string]: "1.70s",
-                      ["--slide-for" as string]: "560ms",
+                      ["--slide-at" as string]: "2.26s",
+                      ["--slide-for" as string]: "780ms",
                     }}
                   >
-                    <g className="ink-shed" style={{ ["--shed-at" as string]: "1.74s" }}>
+                    <g className="ink-shed" style={{ ["--shed-at" as string]: "2.32s" }}>
                       <g mask={`url(#hm-l0-${k})`}>
                         <path d={HANDLE_MORPH.l0} fill="var(--pen-blue)" />
                       </g>
@@ -436,16 +436,16 @@ export function NameStorySection() {
                   </g>
                 </g>
 
-                {/* 5. Digits "24" lift up and drift away */}
+                {/* 5. Digits "24" gently float up and dissolve */}
                 <g transform={`translate(${pos.x0_24}, 0)`}>
-                  <g className="ink-leaves" style={{ ["--leave-at" as string]: "1.66s" }}>
+                  <g className="ink-leaves" style={{ ["--leave-at" as string]: "2.24s" }}>
                     <g mask={`url(#hm-24-${k})`}>
                       <path d={HANDLE_MORPH.digits24} fill="var(--pen-blue)" />
                     </g>
                   </g>
                 </g>
 
-                {/* 6. Missing letters "hu" and "uu" written in red pen */}
+                {/* 6. Missing letters "hu" and "uu" written along 2D pen curves in red ink */}
                 <g mask={`url(#hm-hu-${k})`}>
                   <path d={HANDLE_MORPH.hu} fill="var(--pen-red)" />
                 </g>

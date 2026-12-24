@@ -146,7 +146,7 @@ html.dark .card-hover:hover {
 }
 
 .is-writing .ink-nib {
-  animation: ink-write var(--for, 0.9s) var(--at, 0s) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: ink-write var(--for, 0.9s) var(--at, 0s) cubic-bezier(0.42, 0, 0.2, 1) backwards;
 }
 
 .is-erasing .ink-nib {
@@ -174,34 +174,37 @@ html.dark .card-hover:hover {
 /* Handwriting morph choreography (slide to make room, shed digits/stems) */
 .ink-slide {
   transform: translateX(var(--dx, 0px));
+  will-change: transform;
 }
 .is-waiting .ink-slide {
   transform: translateX(0px);
 }
 .is-writing .ink-slide {
-  animation: ink-make-room var(--slide-for, 560ms) var(--slide-at, 1.55s) cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: ink-make-room var(--slide-for, 780ms) var(--slide-at, 2.3s) cubic-bezier(0.37, 0, 0.18, 1) backwards;
 }
 
 .ink-leaves {
   opacity: 0;
-  transform: translate(10px, -14px);
+  transform: translate(8px, -12px);
+  will-change: transform, opacity;
 }
 .is-waiting .ink-leaves {
   opacity: 1;
   transform: none;
 }
 .is-writing .ink-leaves {
-  animation: ink-leave 380ms var(--leave-at, 1.5s) ease-in backwards;
+  animation: ink-leave 540ms var(--leave-at, 2.24s) cubic-bezier(0.33, 0, 0.2, 1) backwards;
 }
 
 .ink-shed {
   opacity: 0;
+  will-change: opacity;
 }
 .is-waiting .ink-shed {
   opacity: 1;
 }
 .is-writing .ink-shed {
-  animation: ink-shed-fade 220ms var(--shed-at, 1.58s) ease-out backwards;
+  animation: ink-shed-fade 380ms var(--shed-at, 2.34s) cubic-bezier(0.4, 0, 0.2, 1) backwards;
 }
 
 @keyframes ink-make-room {
@@ -220,7 +223,7 @@ html.dark .card-hover:hover {
   }
   to {
     opacity: 0;
-    transform: translate(10px, -14px);
+    transform: translate(8px, -12px);
   }
 }
 
