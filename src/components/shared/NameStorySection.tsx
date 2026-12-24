@@ -193,7 +193,7 @@ export function NameStorySection() {
             <p className="m-0 text-[15px] leading-[1.7]" style={{ color: "var(--mut)" }}>
               Tên mình là <strong style={{ color: "var(--ink)" }}>Thắng</strong> (trong{" "}
               <strong style={{ color: "var(--ink)" }}>Lưu Như Thắng</strong>) — nghĩa là vượt qua thử
-              thách và <em lang="vi">chiến thắng</em> chính mình, lời chúc vững vàng mà ba mẹ gửi gắm.
+              thách và <em lang="vi">chiến thắng</em> chính mình, lời chúc vững vàng mà cha mẹ gửi gắm.
             </p>
             <p
               className="m-0 font-hand text-[19px] inline-flex items-center gap-2"
