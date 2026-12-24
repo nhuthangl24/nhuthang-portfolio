@@ -1,0 +1,112 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Admin allowlist: readable only by the user themselves or admins; writable only via Admin SDK
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Public portfolio profile & CV sections
+    match /portfolio/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /experiences/{docId} {
+      allow read: if resource.data.visible == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /education/{docId} {
+      allow read: if resource.data.visible == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /skills/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /certifications/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Projects / Labs: only published items are public
+    match /projects/{docId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Blog posts: only published items are public
+    match /blogPosts/{docId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Thoughts / Notes: only published items are public; private drafts are strictly admin-only
+    match /thoughts/{docId} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Comments: public can read approved comments only; creation happens via validated API or pending status
+    match /comments/{docId} {
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() >= 2
+        && request.resource.data.authorName.size() <= 60
+        && request.resource.data.content is string
+        && request.resource.data.content.size() >= 2
+        && request.resource.data.content.size() <= 1000;
+      allow update, delete: if isAdmin();
+    }
+
+    // Site settings: public config is readable; writes are admin-only
+    match /siteSettings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Media metadata: public read for images, admin-only write
+    match /media/{docId} {
+      allow read: if resource.data.mimeType.matches('image/.*') || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Music playlist: public read, admin-only write
+    match /music/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Contact messages: create-only for public (validated), read/update/delete admin-only
+    match /contactMessages/{docId} {
+      allow create: if request.resource.data.name is string
+        && request.resource.data.name.size() >= 2
+        && request.resource.data.email is string
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Analytics counters: admin read/write (incremented via server API)
+    match /analytics/{docId} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
