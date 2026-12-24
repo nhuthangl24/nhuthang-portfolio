@@ -475,17 +475,26 @@ export function NameStorySection() {
             </div>
           </div>
 
-          <figcaption className="flex flex-col gap-1.5">
+          <figcaption className="flex flex-col gap-2">
             <p className="m-0 text-[15px] leading-[1.7]" style={{ color: "var(--mut)" }}>
-              Trên GitHub và trong các phòng lab mạng, mình hay đặt nickname là{" "}
+              Từ GitHub, hostname router/switch trong phòng lab cho tới dấu nhắc terminal mỗi tối,
+              mình đều quen ký gọn là{" "}
               <strong className="font-mono-code text-[14px]" style={{ color: "var(--ink)" }}>
                 nthangl24
               </strong>{" "}
-              — viết tắt từ <strong style={{ color: "var(--ink)" }}>Như Thắng Lưu</strong> kèm số{" "}
+              — ghép từ <strong style={{ color: "var(--ink)" }}>Như Thắng Lưu</strong> cùng ngày
+              sinh{" "}
               <strong className="font-mono-code text-[14px]" style={{ color: "var(--ink)" }}>
                 24
-              </strong>{" "}
-              là ngày sinh của mình.
+              </strong>
+              . Đủ ngắn để gõ nhanh trên dòng lệnh, nhưng nhìn qua vẫn giữ lại dấu ấn riêng của
+              mình.
+            </p>
+            <p
+              className="m-0 font-hand text-[19px] inline-flex items-center gap-2"
+              style={{ color: "var(--pen-blue)" }}
+            >
+              Thấy cái tên này ở đâu trên mạng thì đích thị là mình đó ✦
             </p>
           </figcaption>
         </figure>
