@@ -481,8 +481,12 @@ export function NameStorySection() {
               <strong className="font-mono-code text-[14px]" style={{ color: "var(--ink)" }}>
                 nthangl24
               </strong>{" "}
-              — viết tắt từ <strong style={{ color: "var(--ink)" }}>Như Thắng Lưu</strong>. Khi tách
-              các chữ cái ra và điền thêm nét bút đỏ còn thiếu, cái tên đầy đủ sẽ hiện ra.
+              — viết tắt từ <strong style={{ color: "var(--ink)" }}>Như Thắng Lưu</strong> kèm số{" "}
+              <strong className="font-mono-code text-[14px]" style={{ color: "var(--ink)" }}>
+                24
+              </strong>{" "}
+              là ngày sinh của mình. Khi số 24 nhường chỗ, các chữ cái tách ra và điền thêm nét bút
+              đỏ còn thiếu, cái tên đầy đủ sẽ hiện ra.
             </p>
           </figcaption>
         </figure>

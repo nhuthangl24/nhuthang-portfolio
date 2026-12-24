@@ -54,19 +54,52 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Deploy Firebase Rules & Indexes
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy Firebase Rules via Admin SDK
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          PROJECT_ID: ${{ secrets.NEXT_PUBLIC_FIREBASE_PROJECT_ID }}
+          STORAGE_BUCKET: ${{ secrets.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then
             echo "FIREBASE_SERVICE_ACCOUNT not set, skipping."
             exit 0
           fi
-          echo "$FIREBASE_SERVICE_ACCOUNT" > /tmp/sa.json
-          GOOGLE_APPLICATION_CREDENTIALS=/tmp/sa.json npx --yes firebase-tools deploy --only firestore:rules,firestore:indexes,storage --project "$PROJECT_ID" --non-interactive
-          rm -f /tmp/sa.json
+          node -e '
+            const fs = require("fs");
+            const admin = require("firebase-admin");
+            const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+            admin.initializeApp({
+              credential: admin.credential.cert(sa),
+              storageBucket: process.env.STORAGE_BUCKET || undefined,
+            });
+            (async () => {
+              const firestoreRules = fs.readFileSync("firestore.rules", "utf8");
+              const rel = await admin.securityRules().releaseFirestoreRulesetFromSource(firestoreRules);
+              console.log("Deployed Firestore rules:", rel.name);
+              if (process.env.STORAGE_BUCKET && fs.existsSync("storage.rules")) {
+                try {
+                  const [exists] = await admin.storage().bucket().exists();
+                  if (exists) {
+                    const storageRules = fs.readFileSync("storage.rules", "utf8");
+                    const srel = await admin.securityRules().releaseStorageRulesetFromSource(storageRules);
+                    console.log("Deployed Storage rules:", srel.name);
+                  } else {
+                    console.log("Storage bucket not created yet, skipping storage.rules.");
+                  }
+                } catch {
+                  console.log("Skipping storage.rules deployment.");
+                }
+              }
+              process.exit(0);
+            })().catch((err) => {
+              console.error(err);
+              process.exit(1);
+            });
+          '
 
   deploy-vercel:
     name: Deploy to Vercel
