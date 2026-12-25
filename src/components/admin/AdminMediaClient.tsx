@@ -6,12 +6,14 @@ import type { MediaItem } from "@/types/portfolio";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { ConfirmModal } from "@/components/shared/ConfirmModal";
 import { useToast } from "@/components/shared/ToastProvider";
+import { uploadAdminMediaFile } from "@/lib/utils/client-upload";
 
 export function AdminMediaClient({ initialMedia }: { initialMedia: MediaItem[] }) {
   const router = useRouter();
   const { showToast } = useToast();
   const [media, setMedia] = useState(initialMedia);
   const [uploading, setUploading] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
   const [linkCaption, setLinkCaption] = useState("");
   const [addingLink, setAddingLink] = useState(false);
@@ -41,54 +43,23 @@ export function AdminMediaClient({ initialMedia }: { initialMedia: MediaItem[] }
     }
   };
 
-  const compressImageIfNeeded = async (file: File): Promise<File> => {
-    if (!file.type.startsWith("image/") || file.type === "image/svg+xml" || file.type === "image/gif") {
-      return file;
-    }
-    if (file.size <= 620 * 1024) return file;
-    try {
-      const bitmap = await createImageBitmap(file);
-      const maxDim = 1400;
-      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
-      const w = Math.max(1, Math.round(bitmap.width * scale));
-      const h = Math.max(1, Math.round(bitmap.height * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = w;
-      canvas.height = h;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return file;
-      ctx.drawImage(bitmap, 0, 0, w, h);
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, "image/webp", 0.82)
-      );
-      if (!blob || blob.size >= file.size) return file;
-      return new File([blob], file.name.replace(/\.[^/.]+$/, ".webp"), { type: "image/webp" });
-    } catch {
-      return file;
-    }
-  };
-
   const handleUpload = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setUploading(true);
     try {
       for (const rawFile of Array.from(files)) {
-        const file = await compressImageIfNeeded(rawFile);
-        const fd = new FormData();
-        fd.append("file", file);
-        fd.append("folder", file.type === "application/pdf" ? "documents" : "blog");
-        const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-        const data = await res.json();
-        if (!res.ok) {
-          showToast(data.error || `Lỗi khi tải ${rawFile.name}`, "error");
-        } else {
-          setMedia((prev) => [data.item, ...prev]);
+        try {
+          const item = await uploadAdminMediaFile(rawFile, {
+            folder: rawFile.type === "application/pdf" ? "documents" : "gallery",
+          });
+          setMedia((prev) => [item, ...prev]);
           showToast(`Đã tải lên ${rawFile.name}`, "success");
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : `Lỗi khi tải ${rawFile.name}`;
+          showToast(msg, "error");
         }
       }
       router.refresh();
-    } catch {
-      showToast("Lỗi kết nối khi tải tệp.", "error");
     } finally {
       setUploading(false);
     }
@@ -145,7 +116,7 @@ export function AdminMediaClient({ initialMedia }: { initialMedia: MediaItem[] }
       }
       setMedia((prev) => prev.filter((m) => m.id !== deleteTarget.id));
       setDeleteTarget(null);
-      showToast("Đã xoá tệp khỏi Storage.", "success");
+      showToast("Đã xoá tệp khỏi kho lưu trữ.", "success");
       router.refresh();
     } catch {
       showToast("Lỗi kết nối.", "error");
@@ -173,7 +144,10 @@ export function AdminMediaClient({ initialMedia }: { initialMedia: MediaItem[] }
               multiple
               accept="image/*,application/pdf"
               className="hidden"
-              onChange={(e) => handleUpload(e.target.files)}
+              onChange={(e) => {
+                handleUpload(e.target.files);
+                e.target.value = "";
+              }}
             />
           </label>
           <div className="hidden md:block">
@@ -183,16 +157,33 @@ export function AdminMediaClient({ initialMedia }: { initialMedia: MediaItem[] }
       </div>
 
       <label
-        className="block rounded-[14px] p-8 text-center cursor-pointer"
-        style={{ border: "2px dashed var(--line)", color: "var(--mut)" }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragActive(true);
+        }}
+        onDragLeave={() => setDragActive(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragActive(false);
+          handleUpload(e.dataTransfer.files);
+        }}
+        className="block rounded-[14px] p-8 text-center cursor-pointer transition-colors"
+        style={{
+          border: `2px dashed ${dragActive ? "var(--acc)" : "var(--line)"}`,
+          background: dragActive ? "var(--soft)" : "transparent",
+          color: "var(--mut)",
+        }}
       >
-        Kéo ảnh, sơ đồ mạng vào đây hoặc nhấn để chọn tệp (Ảnh tự tối ưu khi tải lên)
+        Kéo thả ảnh lớn (lên tới 30MB), sơ đồ mạng hoặc PDF vào đây — lưu miễn phí qua CDN độ nét cao (2K)
         <input
           type="file"
           multiple
           accept="image/*,application/pdf"
           className="hidden"
-          onChange={(e) => handleUpload(e.target.files)}
+          onChange={(e) => {
+            handleUpload(e.target.files);
+            e.target.value = "";
+          }}
         />
       </label>
 
@@ -346,7 +337,7 @@ export function AdminMediaClient({ initialMedia }: { initialMedia: MediaItem[] }
       <ConfirmModal
         open={Boolean(deleteTarget)}
         title="Xoá tệp?"
-        message={`Xoá “${deleteTarget?.name}” khỏi Firebase Storage? Các bài viết đang dùng URL này sẽ không hiển thị được ảnh nữa.`}
+        message={`Xoá “${deleteTarget?.name}” khỏi kho lưu trữ CDN? Các bài viết đang dùng URL này sẽ không hiển thị được ảnh nữa.`}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />

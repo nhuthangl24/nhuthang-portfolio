@@ -10,6 +10,7 @@ import type { BlogPost } from "@/types/portfolio";
 import { formatInputDate, slugifyVi } from "@/lib/utils/format";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useToast } from "@/components/shared/ToastProvider";
+import { uploadAdminMediaFile } from "@/lib/utils/client-upload";
 
 export function PostEditorClient({ initialPost }: { initialPost?: BlogPost }) {
   const router = useRouter();
@@ -73,20 +74,14 @@ export function PostEditorClient({ initialPost }: { initialPost?: BlogPost }) {
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("folder", "blog");
     try {
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data.error || "Tải ảnh thất bại.", "error");
-        return;
-      }
-      insertMarkdown(`\n![${file.name}](${data.item.url})\n`, "", "");
+      const item = await uploadAdminMediaFile(file, { folder: "blog" });
+      insertMarkdown(`\n![${file.name}](${item.url})\n`, "", "");
       showToast("Đã tải ảnh lên và chèn vào bài viết.", "success");
-    } catch {
-      showToast("Lỗi kết nối khi tải ảnh.", "error");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Tải ảnh thất bại.", "error");
+    } finally {
+      e.target.value = "";
     }
   };
 

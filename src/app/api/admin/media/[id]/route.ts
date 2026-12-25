@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminDb, getAdminStorage } from "@/lib/firebase/admin";
+import { deleteFromGitHubMedia } from "@/lib/github-media";
 import { withAdminGuard } from "@/lib/utils/api-helpers";
 import { revalidatePublicSite } from "@/lib/utils/revalidate";
 
@@ -42,7 +43,9 @@ export async function DELETE(
 
     const data = snap.data()!;
     const path = String(data.storagePath || "");
-    if (storage && path && path !== "firestore-inline" && path !== "external-url") {
+    if (path.startsWith("gh:")) {
+      await deleteFromGitHubMedia(path);
+    } else if (storage && path && path !== "firestore-inline" && path !== "external-url") {
       await storage
         .bucket()
         .file(path)

@@ -143,7 +143,7 @@ export interface MediaItem {
   caption?: string;
   url: string;
   storagePath: string;
-  folder: "profile" | "projects" | "blog" | "thoughts" | "documents";
+  folder: "profile" | "projects" | "blog" | "thoughts" | "documents" | "gallery";
   mimeType: string;
   sizeBytes: number;
   createdAt: string;

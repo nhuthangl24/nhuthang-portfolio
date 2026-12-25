@@ -12,6 +12,7 @@ import type {
 } from "@/types/portfolio";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useToast } from "@/components/shared/ToastProvider";
+import { uploadAdminMediaFile } from "@/lib/utils/client-upload";
 
 export function AdminCvClient({
   initialData,
@@ -61,21 +62,13 @@ export function AdminCvClient({
     folder: "documents" | "profile"
   ) => {
     setUploadingPdf(true);
-    const fd = new FormData();
-    fd.append("file", file);
-    fd.append("folder", folder);
 
     try {
-      const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) {
-        showToast(data.error || "Tải file thất bại.", "error");
-        return;
-      }
+      const item = await uploadAdminMediaFile(file, { folder });
       const nextProfile =
         folder === "documents"
-          ? { ...profile, cvFileUrl: data.item.url, cvFileName: file.name }
-          : { ...profile, avatarUrl: data.item.url };
+          ? { ...profile, cvFileUrl: item.url, cvFileName: file.name }
+          : { ...profile, avatarUrl: item.url };
       setProfile(nextProfile);
 
       await fetch("/api/admin/cv", {
@@ -89,8 +82,8 @@ export function AdminCvClient({
         "success"
       );
       router.refresh();
-    } catch {
-      showToast("Lỗi kết nối.", "error");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Tải file thất bại.", "error");
     } finally {
       setUploadingPdf(false);
     }

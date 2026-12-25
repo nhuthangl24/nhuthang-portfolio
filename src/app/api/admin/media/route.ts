@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { getAdminDb, getAdminStorage } from "@/lib/firebase/admin";
+import {
+  isGitHubMediaConfigured,
+  uploadToGitHubMedia,
+} from "@/lib/github-media";
 import { getAdminMedia } from "@/services/firestore";
 import { withAdminGuard } from "@/lib/utils/api-helpers";
 import { revalidatePublicSite } from "@/lib/utils/revalidate";
@@ -13,7 +17,14 @@ const ALLOWED_IMAGE_TYPES = new Set([
   "image/svg+xml",
 ]);
 const ALLOWED_PDF_TYPE = "application/pdf";
-const ALLOWED_FOLDERS = new Set(["profile", "projects", "blog", "thoughts", "documents"]);
+const ALLOWED_FOLDERS = new Set([
+  "profile",
+  "projects",
+  "blog",
+  "thoughts",
+  "documents",
+  "gallery",
+]);
 const MAX_INLINE_BYTES = 700 * 1024;
 
 export async function GET() {
@@ -85,10 +96,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const maxBytes = isPdf ? 10 * 1024 * 1024 : 5 * 1024 * 1024;
+    const maxBytes = 20 * 1024 * 1024;
     if (file.size > maxBytes) {
       return NextResponse.json(
-        { error: isPdf ? "File PDF tối đa 10MB." : "Ảnh tối đa 5MB." },
+        { error: "Tệp tải lên tối đa 20MB." },
         { status: 400 }
       );
     }
@@ -128,10 +139,26 @@ export async function POST(req: Request) {
       url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(
         storagePath
       )}?alt=media&token=${token}`;
+    } else if (isGitHubMediaConfigured()) {
+      try {
+        const uploaded = await uploadToGitHubMedia({
+          buffer,
+          folder,
+          fileName: file.name,
+        });
+        url = uploaded.url;
+        storagePath = uploaded.storagePath;
+      } catch (err) {
+        console.error("[media] GitHub CDN upload error:", err);
+        return NextResponse.json(
+          { error: "Không thể tải tệp lên kho lưu trữ CDN. Vui lòng thử lại." },
+          { status: 502 }
+        );
+      }
     } else {
       if (!isImage) {
         return NextResponse.json(
-          { error: "Firebase Storage chưa được bật trên Firebase Console nên chưa thể lưu PDF." },
+          { error: "Chưa cấu hình kho lưu trữ tệp nên chưa thể lưu PDF." },
           { status: 503 }
         );
       }
@@ -139,7 +166,7 @@ export async function POST(req: Request) {
         return NextResponse.json(
           {
             error:
-              "Firebase Storage chưa bật nên ảnh tối đa 700KB. Bạn có thể nén ảnh nhỏ hơn hoặc thêm bằng link URL.",
+              "Kho lưu trữ CDN chưa cấu hình nên ảnh tối đa 700KB. Bạn có thể thêm bằng link URL.",
           },
           { status: 413 }
         );
