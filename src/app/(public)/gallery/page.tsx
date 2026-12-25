@@ -8,8 +8,8 @@ import { BoilingDoodle } from "@/components/shared/HandwrittenDoodle";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Thư viện ảnh",
-  description: "Khoảnh khắc phòng server, ly cà phê trước giờ trực và những chuyến đi.",
+  title: "Thư viện ảnh & video",
+  description: "Khoảnh khắc phòng server, clip ngắn thường ngày và những chuyến đi.",
 };
 
 export default async function GalleryPage() {
@@ -30,11 +30,11 @@ export default async function GalleryPage() {
         </span>
         <div className="flex items-center gap-3">
           <h1 className="m-0 font-display font-bold text-[36px] sm:text-[44px] leading-[1.2] tracking-[-0.01em]">
-            Thư viện ảnh
+            Thư viện ảnh &amp; video
           </h1>
           <BoilingDoodle kind="sparkle" always />
         </div>
-        <HandwritingUnderline width={145} />
+        <HandwritingUnderline width={165} />
       </div>
 
       <GalleryClient images={images} />

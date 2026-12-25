@@ -1,6 +1,7 @@
 import { getThanksChiphungMessage } from "@/lib/thanks-languages";
 
 const GITHUB_API_BASE = "https://api.github.com";
+export const JSDELIVR_MAX_BYTES = Math.floor(19.5 * 1024 * 1024); // jsDelivr caps files at 20 MB
 
 function getGitHubMediaConfig(): { token: string; repo: string } | null {
   const token = (process.env.GITHUB_MEDIA_TOKEN || "").trim();
@@ -15,11 +16,38 @@ export function isGitHubMediaConfigured(): boolean {
   return getGitHubMediaConfig() !== null;
 }
 
-function encodeRepoPath(repoPath: string): string {
+export function encodeRepoPath(repoPath: string): string {
   return repoPath
     .split("/")
     .map((segment) => encodeURIComponent(segment))
     .join("/");
+}
+
+export function sanitizeMediaFileName(fileName: string): string {
+  return fileName
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]/g, "_")
+    .replace(/_+/g, "_");
+}
+
+export function buildGitHubMediaUrl(params: {
+  repo: string;
+  commitSha: string;
+  repoPath: string;
+  sizeBytes: number;
+  mimeType: string;
+}): string {
+  const encodedPath = encodeRepoPath(params.repoPath);
+  if (params.sizeBytes <= JSDELIVR_MAX_BYTES) {
+    return `https://cdn.jsdelivr.net/gh/${params.repo}@${params.commitSha}/${encodedPath}`;
+  }
+  const qs = new URLSearchParams({
+    sha: params.commitSha,
+    path: params.repoPath,
+    type: params.mimeType,
+  });
+  return `/api/public/media/stream?${qs.toString()}`;
 }
 
 async function getNextRepoThanksMessage(cfg: {
@@ -53,21 +81,46 @@ async function getNextRepoThanksMessage(cfg: {
   }
 }
 
+export async function prepareGitHubDirectUpload(params: {
+  folder: string;
+  fileName: string;
+}): Promise<{
+  token: string;
+  repo: string;
+  repoPath: string;
+  uploadUrl: string;
+  commitMessage: string;
+} | null> {
+  const cfg = getGitHubMediaConfig();
+  if (!cfg) return null;
+
+  const safeName = sanitizeMediaFileName(params.fileName);
+  const suffix = Math.random().toString(36).slice(2, 8);
+  const repoPath = `${params.folder}/${Date.now()}-${suffix}-${safeName}`;
+  const encodedPath = encodeRepoPath(repoPath);
+  const commitMessage = await getNextRepoThanksMessage(cfg);
+
+  return {
+    token: cfg.token,
+    repo: cfg.repo,
+    repoPath,
+    uploadUrl: `${GITHUB_API_BASE}/repos/${cfg.repo}/contents/${encodedPath}`,
+    commitMessage,
+  };
+}
+
 export async function uploadToGitHubMedia(params: {
   buffer: Buffer;
   folder: string;
   fileName: string;
+  mimeType?: string;
 }): Promise<{ url: string; storagePath: string }> {
   const cfg = getGitHubMediaConfig();
   if (!cfg) {
     throw new Error("GitHub Media storage is not configured.");
   }
 
-  const safeName = params.fileName
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9._-]/g, "_")
-    .replace(/_+/g, "_");
+  const safeName = sanitizeMediaFileName(params.fileName);
   const suffix = Math.random().toString(36).slice(2, 8);
   const repoPath = `${params.folder}/${Date.now()}-${suffix}-${safeName}`;
   const encodedPath = encodeRepoPath(repoPath);
@@ -99,7 +152,13 @@ export async function uploadToGitHubMedia(params: {
 
   const blobSha = data.content?.sha || "";
   const commitSha = data.commit?.sha || "main";
-  const url = `https://cdn.jsdelivr.net/gh/${cfg.repo}@${commitSha}/${encodedPath}`;
+  const url = buildGitHubMediaUrl({
+    repo: cfg.repo,
+    commitSha,
+    repoPath,
+    sizeBytes: params.buffer.length,
+    mimeType: params.mimeType || "application/octet-stream",
+  });
   const storagePath = blobSha ? `gh:${blobSha}:${repoPath}` : `gh::${repoPath}`;
 
   return { url, storagePath };

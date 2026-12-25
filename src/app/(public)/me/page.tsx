@@ -206,6 +206,13 @@ export default async function MeHomePage() {
                     "-rotate-[1.5deg]",
                   ];
                   const rot = rotClasses[idx % rotClasses.length];
+                  const isVideo =
+                    Boolean(img.mimeType?.startsWith("video/")) ||
+                    /\.(mp4|webm|mov|ogv)(\?|#|$)/i.test(img.url || "");
+                  const previewUrl =
+                    isVideo && img.url && !img.url.includes("#")
+                      ? `${img.url}#t=0.001`
+                      : img.url;
                   return (
                     <Link
                       key={img.id}
@@ -213,14 +220,33 @@ export default async function MeHomePage() {
                       className={`relative block bg-[#FDFCF8] p-3 pb-5 rounded-[4px] border border-[#E5E2D9] shadow-[0_6px_18px_rgba(15,23,42,0.08)] transition-transform duration-300 hover:rotate-0 hover:-translate-y-1 no-underline hover:no-underline ${rot}`}
                     >
                       <div aria-hidden="true" className="sticky-tape" />
-                      <div className="aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-[#E5E2D9]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={img.url}
-                          alt={img.caption || img.name}
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                        />
+                      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2px] bg-[#E5E2D9]">
+                        {isVideo ? (
+                          <>
+                            <video
+                              src={previewUrl}
+                              muted
+                              loop
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold text-white bg-black/65 backdrop-blur-sm"
+                            >
+                              ▶ Video
+                            </span>
+                          </>
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={img.url}
+                            alt={img.caption || img.name}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        )}
                       </div>
                       <div className="mt-3 flex items-baseline justify-between gap-2">
                         <span className="font-hand text-[18px] leading-tight text-[#2A2620] truncate">

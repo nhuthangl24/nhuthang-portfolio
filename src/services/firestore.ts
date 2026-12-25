@@ -404,10 +404,15 @@ export async function getGalleryImages(limitCount?: number): Promise<MediaItem[]
   if (!db) return [];
   try {
     const snap = await db.collection("media").orderBy("createdAt", "desc").get();
-    const images = snap.docs
+    const items = snap.docs
       .map((d) => ({ id: d.id, ...d.data() }) as MediaItem)
-      .filter((m) => m.mimeType && m.mimeType.startsWith("image/"));
-    return limitCount ? images.slice(0, limitCount) : images;
+      .filter(
+        (m) =>
+          (m.mimeType &&
+            (m.mimeType.startsWith("image/") || m.mimeType.startsWith("video/"))) ||
+          /\.(mp4|webm|mov|ogv)(\?|#|$)/i.test(m.url || "")
+      );
+    return limitCount ? items.slice(0, limitCount) : items;
   } catch {
     return [];
   }
