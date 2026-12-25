@@ -1,3 +1,5 @@
+import { getThanksChiphungMessage } from "@/lib/thanks-languages";
+
 const GITHUB_API_BASE = "https://api.github.com";
 
 function getGitHubMediaConfig(): { token: string; repo: string } | null {
@@ -20,6 +22,38 @@ function encodeRepoPath(repoPath: string): string {
     .join("/");
 }
 
+async function getNextRepoThanksMessage(cfg: {
+  token: string;
+  repo: string;
+}): Promise<string> {
+  try {
+    const res = await fetch(
+      `${GITHUB_API_BASE}/repos/${cfg.repo}/commits?per_page=1`,
+      {
+        headers: {
+          Authorization: `Bearer ${cfg.token}`,
+          Accept: "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+        },
+      }
+    );
+    if (!res.ok) return getThanksChiphungMessage(0);
+
+    const link = res.headers.get("link") || "";
+    const lastMatch = link.match(/[?&]page=(\d+)>;\s*rel="last"/);
+    if (lastMatch) {
+      const totalCommits = Number.parseInt(lastMatch[1], 10);
+      // Subtract 1 for the initial README auto_init commit so media commit #1 starts at index 0 ("cam on chiphung")
+      return getThanksChiphungMessage(Math.max(0, totalCommits - 1));
+    }
+    const items = (await res.json()) as unknown[];
+    const count = Array.isArray(items) ? items.length : 1;
+    return getThanksChiphungMessage(Math.max(0, count - 1));
+  } catch {
+    return getThanksChiphungMessage(0);
+  }
+}
+
 export async function uploadToGitHubMedia(params: {
   buffer: Buffer;
   folder: string;
@@ -38,6 +72,7 @@ export async function uploadToGitHubMedia(params: {
   const suffix = Math.random().toString(36).slice(2, 8);
   const repoPath = `${params.folder}/${Date.now()}-${suffix}-${safeName}`;
   const encodedPath = encodeRepoPath(repoPath);
+  const commitMessage = await getNextRepoThanksMessage(cfg);
 
   const res = await fetch(`${GITHUB_API_BASE}/repos/${cfg.repo}/contents/${encodedPath}`, {
     method: "PUT",
@@ -48,7 +83,7 @@ export async function uploadToGitHubMedia(params: {
       "X-GitHub-Api-Version": "2022-11-28",
     },
     body: JSON.stringify({
-      message: "cam on chiphung",
+      message: commitMessage,
       content: params.buffer.toString("base64"),
     }),
   });
@@ -102,11 +137,12 @@ export async function deleteFromGitHubMedia(storagePath: string): Promise<void> 
 
   if (!blobSha) return;
 
+  const commitMessage = await getNextRepoThanksMessage(cfg);
   await fetch(`${GITHUB_API_BASE}/repos/${cfg.repo}/contents/${encodedPath}`, {
     method: "DELETE",
     headers,
     body: JSON.stringify({
-      message: "cam on chiphung",
+      message: commitMessage,
       sha: blobSha,
     }),
   }).catch(() => null);
