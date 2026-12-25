@@ -43,12 +43,11 @@ async function getNextRepoThanksMessage(cfg: {
     const lastMatch = link.match(/[?&]page=(\d+)>;\s*rel="last"/);
     if (lastMatch) {
       const totalCommits = Number.parseInt(lastMatch[1], 10);
-      // Subtract 1 for the initial README auto_init commit so media commit #1 starts at index 0 ("cam on chiphung")
-      return getThanksChiphungMessage(Math.max(0, totalCommits - 1));
+      return getThanksChiphungMessage(Math.max(0, totalCommits));
     }
     const items = (await res.json()) as unknown[];
     const count = Array.isArray(items) ? items.length : 1;
-    return getThanksChiphungMessage(Math.max(0, count - 1));
+    return getThanksChiphungMessage(Math.max(0, count));
   } catch {
     return getThanksChiphungMessage(0);
   }
