@@ -9,6 +9,11 @@ import {
   getPublishedBlogPostBySlug,
 } from "@/services/firestore";
 import { formatFullDate } from "@/lib/utils/format";
+import {
+  extractTextFromReactNode,
+  githubHeadingSlug,
+  remarkCleanMarkdownFeatures,
+} from "@/lib/utils/markdown";
 import { BlogCommentSection } from "@/components/public/BlogCommentSection";
 import { CodeBlock } from "@/components/shared/CodeBlock";
 
@@ -47,7 +52,7 @@ export default async function BlogDetailPage({
   const comments = await getApprovedCommentsByPostId(post.id);
 
   return (
-    <article className="flex flex-col gap-[18px] max-w-[760px] w-full mx-auto">
+    <article className="flex flex-col gap-[18px] max-w-[820px] w-full mx-auto">
       <div>
         <Link href="/blog">← Blog</Link>
       </div>
@@ -80,9 +85,33 @@ export default async function BlogDetailPage({
 
       <div className="prose-nt">
         <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
+          remarkPlugins={[remarkGfm, remarkCleanMarkdownFeatures]}
           rehypePlugins={[rehypeSanitize]}
           components={{
+            h2({ children, ...props }) {
+              const id = githubHeadingSlug(extractTextFromReactNode(children));
+              return (
+                <h2 id={id} {...props}>
+                  {children}
+                </h2>
+              );
+            },
+            h3({ children, ...props }) {
+              const id = githubHeadingSlug(extractTextFromReactNode(children));
+              return (
+                <h3 id={id} {...props}>
+                  {children}
+                </h3>
+              );
+            },
+            h4({ children, ...props }) {
+              const id = githubHeadingSlug(extractTextFromReactNode(children));
+              return (
+                <h4 id={id} {...props}>
+                  {children}
+                </h4>
+              );
+            },
             pre({ children }) {
               return <>{children}</>;
             },

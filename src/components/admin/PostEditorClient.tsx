@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm";
 import rehypeSanitize from "rehype-sanitize";
 import type { BlogPost } from "@/types/portfolio";
 import { formatInputDate, slugifyVi } from "@/lib/utils/format";
+import { remarkCleanMarkdownFeatures } from "@/lib/utils/markdown";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useToast } from "@/components/shared/ToastProvider";
 import { uploadAdminMediaFile } from "@/lib/utils/client-upload";
@@ -249,7 +250,10 @@ export function PostEditorClient({ initialPost }: { initialPost?: BlogPost }) {
                 className="prose-nt min-h-[420px] p-4 rounded-[10px]"
                 style={{ border: "1px solid var(--line)", background: "var(--bg)" }}
               >
-                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]}>
+                <ReactMarkdown
+                  remarkPlugins={[remarkGfm, remarkCleanMarkdownFeatures]}
+                  rehypePlugins={[rehypeSanitize]}
+                >
                   {content || "*Chưa có nội dung*"}
                 </ReactMarkdown>
               </div>
