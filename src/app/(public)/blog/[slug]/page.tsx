@@ -16,6 +16,7 @@ import {
 } from "@/lib/utils/markdown";
 import { BlogCommentSection } from "@/components/public/BlogCommentSection";
 import { CodeBlock } from "@/components/shared/CodeBlock";
+import { MermaidDiagram } from "@/components/shared/MermaidDiagram";
 
 export const dynamic = "force-dynamic";
 
@@ -117,10 +118,14 @@ export default async function BlogDetailPage({
             },
             code({ className, children, ...props }) {
               const match = /language-(\w+)/.exec(className || "");
+              const lang = match ? match[1].toLowerCase() : "";
               const text = String(children || "");
+              if (lang === "mermaid") {
+                return <MermaidDiagram chart={text} />;
+              }
               const isBlock = Boolean(match) || text.includes("\n");
               if (isBlock) {
-                return <CodeBlock code={text} header={match ? match[1] : "cli"} />;
+                return <CodeBlock code={text} header={lang || "cli"} />;
               }
               return (
                 <code className={className} {...props}>

@@ -11,6 +11,7 @@ import { formatInputDate, slugifyVi } from "@/lib/utils/format";
 import { remarkCleanMarkdownFeatures } from "@/lib/utils/markdown";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useToast } from "@/components/shared/ToastProvider";
+import { MermaidDiagram } from "@/components/shared/MermaidDiagram";
 import { uploadAdminMediaFile } from "@/lib/utils/client-upload";
 
 export function PostEditorClient({ initialPost }: { initialPost?: BlogPost }) {
@@ -253,6 +254,19 @@ export function PostEditorClient({ initialPost }: { initialPost?: BlogPost }) {
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm, remarkCleanMarkdownFeatures]}
                   rehypePlugins={[rehypeSanitize]}
+                  components={{
+                    code({ className, children, ...props }) {
+                      const match = /language-(\w+)/.exec(className || "");
+                      if (match && match[1].toLowerCase() === "mermaid") {
+                        return <MermaidDiagram chart={String(children || "")} />;
+                      }
+                      return (
+                        <code className={className} {...props}>
+                          {children}
+                        </code>
+                      );
+                    },
+                  }}
                 >
                   {content || "*Chưa có nội dung*"}
                 </ReactMarkdown>
