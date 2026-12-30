@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useId, useRef, useState } from "react";
-import { HANDLE_MORPH, VI_NAME } from "@/components/shared/namePaths";
+import { HANDLE_MORPH, VI_NAME, ZH_NAME } from "@/components/shared/namePaths";
 import { HandwritingUnderline } from "@/components/shared/HandwritingGreeting";
 import { BoilingDoodle } from "@/components/shared/HandwrittenDoodle";
 
@@ -79,7 +79,7 @@ export function NameStorySection() {
         <figure
           onClick={handleReplay}
           title="Bấm để viết lại"
-          className="m-0 md:col-span-5 rounded-[14px] p-6 sm:p-7 flex flex-col justify-between gap-5 cursor-pointer card-hover"
+          className="m-0 md:col-span-6 rounded-[14px] p-6 sm:p-7 flex flex-col justify-between gap-5 cursor-pointer card-hover"
           style={{ background: "var(--surf)", border: "1px solid var(--line)" }}
         >
           <div className="flex flex-col gap-2">
@@ -89,7 +89,7 @@ export function NameStorySection() {
             >
               Tên tiếng Việt
             </span>
-            <div className="pt-1">
+            <div className="pt-1 min-h-[104px] flex items-center">
               <svg
                 viewBox={`0 0 ${VI_NAME.viewWidth} ${VI_NAME.viewHeight}`}
                 className="h-[88px] sm:h-[96px] w-auto max-w-full overflow-visible block"
@@ -238,11 +238,202 @@ export function NameStorySection() {
           </figcaption>
         </figure>
 
-        {/* Card 2: Handle morph Nthangl24 -> Nhu Thang Luu */}
+        {/* Card 2: Chinese character "胜" (Shèng) in Mizige calligraphy grid */}
+        <figure
+          onClick={handleReplay}
+          title="Bấm để viết lại chữ Hán"
+          className="m-0 md:col-span-6 rounded-[14px] p-6 sm:p-7 flex flex-col justify-between gap-5 cursor-pointer card-hover"
+          style={{ background: "var(--surf)", border: "1px solid var(--line)" }}
+        >
+          <div className="flex flex-col gap-2">
+            <span
+              className="font-mono-code text-[11px] uppercase tracking-[0.08em]"
+              style={{ color: "var(--mut)" }}
+            >
+              Tên tiếng Trung · chữ Hán
+            </span>
+            <div className="pt-1 min-h-[104px] flex items-center gap-4">
+              {/* Mizige (米字格) Chinese calligraphy square */}
+              <svg
+                viewBox={ZH_NAME.viewBox}
+                className="w-[94px] h-[94px] sm:w-[100px] sm:h-[100px] shrink-0 overflow-visible block"
+                role="img"
+                aria-label="胜 (shèng)"
+              >
+                <defs>
+                  {ZH_NAME.strokes.map((st, idx) => (
+                    <mask
+                      key={idx}
+                      id={`zh-s-${idx}-${k}`}
+                      maskUnits="userSpaceOnUse"
+                      x="-80"
+                      y="-80"
+                      width="1184"
+                      height="1184"
+                    >
+                      <path
+                        className="ink-nib"
+                        pathLength={1}
+                        strokeWidth="195"
+                        style={{ ["--at" as string]: st.at, ["--for" as string]: st.dur }}
+                        d={st.nib}
+                      />
+                    </mask>
+                  ))}
+                </defs>
+
+                {/* Mizige practice ruling */}
+                <rect
+                  x="0"
+                  y="0"
+                  width="1024"
+                  height="1024"
+                  rx="44"
+                  fill="var(--soft)"
+                  fillOpacity="0.45"
+                  stroke="var(--pen-red)"
+                  strokeOpacity="0.28"
+                  strokeWidth="16"
+                />
+                <path
+                  d="M512 0V1024M0 512H1024M24 24L1000 1000M1000 24L24 1000"
+                  fill="none"
+                  stroke="var(--pen-red)"
+                  strokeOpacity="0.16"
+                  strokeWidth="11"
+                  strokeDasharray="34 28"
+                />
+
+                {/* Faint stroke guide underneath */}
+                <g opacity="0.12">
+                  {ZH_NAME.strokes.map((st, idx) => (
+                    <path key={idx} d={st.d} fill="var(--ink)" />
+                  ))}
+                </g>
+
+                {/* Animated brush strokes: 月 (blue) + 生 (red) */}
+                {ZH_NAME.strokes.map((st, idx) => (
+                  <g key={idx} mask={`url(#zh-s-${idx}-${k})`}>
+                    <path
+                      d={st.d}
+                      fill={st.part === "moon" ? "var(--pen-blue)" : "var(--pen-red)"}
+                    />
+                  </g>
+                ))}
+              </svg>
+
+              {/* Full Chinese name & radical breakdown badge */}
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <div className="inline-flex items-center gap-2 flex-wrap">
+                  <span
+                    lang="zh"
+                    className="text-[22px] font-bold tracking-[0.06em] leading-none"
+                    style={{ color: "var(--ink)" }}
+                  >
+                    刘如胜
+                  </span>
+                  <span
+                    lang="zh-Latn"
+                    className="font-mono-code text-[12px] px-2 py-0.5 rounded-[6px]"
+                    style={{ background: "var(--soft)", color: "var(--mut)" }}
+                  >
+                    Liú Rúshèng
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 text-[13px]" style={{ color: "var(--mut)" }}>
+                  <span className="inline-flex items-center gap-1">
+                    <strong lang="zh" style={{ color: "var(--pen-blue)" }}>
+                      月
+                    </strong>{" "}
+                    nguyệt
+                  </span>
+                  <span>+</span>
+                  <span className="inline-flex items-center gap-1">
+                    <strong lang="zh" style={{ color: "var(--pen-red)" }}>
+                      生
+                    </strong>{" "}
+                    sinh
+                  </span>
+                  <span>→</span>
+                  <strong lang="zh" style={{ color: "var(--ink)" }}>
+                    胜利
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <figcaption className="flex flex-col gap-2">
+            <p className="m-0 text-[15px] leading-[1.7]" style={{ color: "var(--mut)" }}>
+              Trong tiếng Trung, tên mình viết là{" "}
+              <strong lang="zh" style={{ color: "var(--ink)" }}>
+                胜
+              </strong>
+              . Nửa bên trái là bộ{" "}
+              <strong lang="zh" style={{ color: "var(--pen-blue)" }}>
+                月
+              </strong>{" "}
+              (<em>nguyệt</em> — bền bỉ qua năm tháng), nửa bên phải là{" "}
+              <strong lang="zh" style={{ color: "var(--pen-red)" }}>
+                生
+              </strong>{" "}
+              (<em>sinh</em> — sức sống vươn lên), ghép lại thành <em>chiến thắng</em>.
+            </p>
+            <p
+              className="m-0 font-hand text-[19px] inline-flex items-center gap-2"
+              style={{ color: "var(--pen-blue)" }}
+            >
+              Đọc là “shèng” (thanh 4) với giọng hạ dứt khoát xuống
+              <svg
+                viewBox="0 0 36 22"
+                className="w-[30px] h-[18px] overflow-visible shrink-0"
+                aria-hidden="true"
+              >
+                <defs>
+                  <mask
+                    id={`tone-zh-${k}`}
+                    maskUnits="userSpaceOnUse"
+                    x="-4"
+                    y="-4"
+                    width="44"
+                    height="30"
+                  >
+                    <path
+                      className="ink-nib"
+                      pathLength={1}
+                      strokeWidth="26"
+                      style={{ ["--at" as string]: "2.32s", ["--for" as string]: "0.38s" }}
+                      d="M 0 2 L 34 20"
+                    />
+                  </mask>
+                </defs>
+                <g mask={`url(#tone-zh-${k})`}>
+                  <path
+                    d="M3 3C12 5 22 11 32 19"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M25 19H32V12"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </g>
+              </svg>
+            </p>
+          </figcaption>
+        </figure>
+
+        {/* Card 3: Handle morph Nthangl24 -> Nhu Thang Luu */}
         <figure
           onClick={handleReplay}
           title="Bấm để xem lại nét ghép"
-          className="m-0 md:col-span-7 rounded-[14px] p-6 sm:p-7 flex flex-col justify-between gap-5 cursor-pointer card-hover"
+          className="m-0 md:col-span-12 rounded-[14px] p-6 sm:p-7 flex flex-col justify-between gap-5 cursor-pointer card-hover"
           style={{ background: "var(--surf)", border: "1px solid var(--line)" }}
         >
           <div className="flex flex-col gap-2">
@@ -256,7 +447,7 @@ export function NameStorySection() {
               <svg
                 viewBox={`0 0 ${HANDLE_MORPH.viewWidth} ${HANDLE_MORPH.viewHeight}`}
                 preserveAspectRatio="xMinYMid meet"
-                className="h-[88px] sm:h-[96px] w-auto max-w-full overflow-visible block"
+                className="h-[88px] sm:h-[98px] w-auto max-w-full overflow-visible block"
                 role="img"
                 aria-label="Nthangl24 biến thành Như Thắng Lưu"
               >
@@ -476,7 +667,7 @@ export function NameStorySection() {
           </div>
 
           <figcaption className="flex flex-col gap-2">
-            <p className="m-0 text-[15px] leading-[1.7]" style={{ color: "var(--mut)" }}>
+            <p className="m-0 text-[15px] leading-[1.7] max-w-[780px]" style={{ color: "var(--mut)" }}>
               Từ GitHub, hostname router/switch trong phòng lab cho tới dấu nhắc terminal mỗi tối,
               mình đều quen ký gọn là{" "}
               <strong className="font-mono-code text-[14px]" style={{ color: "var(--ink)" }}>
