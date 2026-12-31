@@ -27,6 +27,20 @@ const MOOD_DOT: Record<string, string> = {
   buon: "#8B5CF6",
 };
 
+function renderThoughtInline(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={i} className="font-semibold" style={{ color: "var(--ink)" }}>
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={i}>{part}</span>;
+  });
+}
+
 export default async function ThoughtDetailPage({
   params,
 }: {
@@ -41,9 +55,10 @@ export default async function ThoughtDetailPage({
     .map((p) => p.trim())
     .filter(Boolean);
 
+  const firstPlain = (paragraphs[0] || "").replace(/^\*\*|\*\*$/g, "").trim();
   const hasLeadLine =
-    paragraphs.length >= 3 && paragraphs[0].length <= 85;
-  const leadLine = hasLeadLine ? paragraphs[0] : null;
+    paragraphs.length >= 3 && firstPlain.length <= 85;
+  const leadLine = hasLeadLine ? firstPlain : null;
   const bodyParagraphs = hasLeadLine ? paragraphs.slice(1) : paragraphs;
   const dotColor = MOOD_DOT[note.mood] || "var(--acc)";
 
@@ -97,7 +112,7 @@ export default async function ThoughtDetailPage({
               className="m-0 text-[16px] sm:text-[16.5px] leading-[32px] tracking-[0.005em]"
               style={{ color: "var(--ink)" }}
             >
-              {para}
+              {renderThoughtInline(para)}
             </p>
           ))}
         </div>

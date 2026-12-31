@@ -95,7 +95,9 @@ export default async function MeHomePage() {
                         <span className="block text-[16px] text-[#7A6320]">
                           {formatShortDate(note.createdAt)}
                         </span>
-                        <span className="line-clamp-4">{note.content}</span>
+                        <span className="line-clamp-4">
+                          {note.content.replace(/\*\*([^*]+)\*\*/g, "$1")}
+                        </span>
                       </Link>
                       <div aria-hidden="true" className="sticky-tape" />
                     </div>

@@ -36,7 +36,7 @@ export function ThoughtsClient({ thoughts }: { thoughts: ThoughtNote[] }) {
         {visibleThoughts.map((n) => {
           const paras = n.content
             .split(/\n+/)
-            .map((p) => p.trim())
+            .map((p) => p.replace(/\*\*([^*]+)\*\*/g, "$1").trim())
             .filter(Boolean);
           const hasLead = paras.length >= 3 && paras[0].length <= 75;
           const lead = hasLead ? paras[0] : null;
