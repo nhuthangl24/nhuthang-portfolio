@@ -264,13 +264,15 @@ function RedEnvelopeArtwork({
       {/* Center Gold Foil Medallion */}
       <div
         className={`absolute left-1/2 -translate-x-1/2 flex flex-col items-center transition-all duration-500 ${
-          compact ? "top-[31%]" : "top-[30%]"
+          compact ? "top-[29%] sm:top-[31%]" : "top-[30%]"
         } ${flapOpen ? "opacity-0 scale-75" : "opacity-100 scale-100"}`}
         style={{ zIndex: 25 }}
       >
         <div
           className={`rounded-full flex items-center justify-center ${
-            compact ? "w-[50px] h-[50px]" : "w-[66px] h-[66px]"
+            compact
+              ? "w-[42px] h-[42px] sm:w-[50px] sm:h-[50px]"
+              : "w-[62px] h-[62px] sm:w-[66px] sm:h-[66px]"
           }`}
           style={{
             background:
@@ -284,7 +286,7 @@ function RedEnvelopeArtwork({
           <span
             lang="zh"
             className={`font-bold leading-none ${
-              compact ? "text-[23px]" : "text-[31px]"
+              compact ? "text-[19px] sm:text-[23px]" : "text-[28px] sm:text-[31px]"
             }`}
           >
             {variant.kanji}
@@ -294,13 +296,13 @@ function RedEnvelopeArtwork({
 
       {/* Bottom Gold Foil Calligraphy Label */}
       <div
-        className={`absolute inset-x-3 text-center flex flex-col items-center pointer-events-none ${
-          compact ? "bottom-5" : "bottom-6"
+        className={`absolute inset-x-2 text-center flex flex-col items-center pointer-events-none ${
+          compact ? "bottom-3.5 sm:bottom-5" : "bottom-6"
         }`}
       >
         <span
           className={`font-display font-bold tracking-wide ${
-            compact ? "text-[15px]" : "text-[18px]"
+            compact ? "text-[13px] sm:text-[15px]" : "text-[18px]"
           }`}
           style={{ color: "#FFF6DF" }}
         >
@@ -728,11 +730,11 @@ export function LixiClaimClient({
               />
 
               {/* Upper Ticket Section: Seal + Amount + Fortune */}
-              <div className="px-7 pt-7 pb-6 flex flex-col items-center text-center">
-                <div className="inline-flex items-center gap-2">
+              <div className="px-5 sm:px-7 pt-7 pb-6 flex flex-col items-center text-center">
+                <div className="inline-flex flex-wrap justify-center items-center gap-2">
                   <span
                     lang="zh"
-                    className="inline-flex items-center justify-center w-8 h-8 rounded-[7px] text-[17px] font-bold -rotate-3"
+                    className="inline-flex items-center justify-center w-8 h-8 rounded-[7px] text-[17px] font-bold -rotate-3 shrink-0"
                     style={{
                       background: "#C81E2B",
                       color: "#FFFDF8",
@@ -741,7 +743,7 @@ export function LixiClaimClient({
                   >
                     {myClaim.seal}
                   </span>
-                  <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.14em] text-[#A63A3A]">
+                  <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.12em] text-[#A63A3A]">
                     Ấn triện {myClaim.sealReading} · Lộc của {myClaim.recipientName}
                   </span>
                 </div>
@@ -930,10 +932,64 @@ export function LixiClaimClient({
             </p>
           </div>
         ) : selectedIdx === null ? (
-          /* ---------- STAGE 1: FANNED DECK OF PHYSICAL RED ENVELOPES (ZERO FORM CLUTTER!) ---------- */
-          <div className="w-full flex flex-col items-center gap-5 pt-2 pb-2">
-            {/* Fanned Playing-Card Hand of Red Envelopes */}
-            <div className="relative w-full flex items-center justify-center min-h-[270px] sm:min-h-[300px] py-4">
+          /* ---------- STAGE 1: FANNED DECK OF PHYSICAL RED ENVELOPES (RESPONSIVE MOBILE + DESKTOP!) ---------- */
+          <div className="w-full flex flex-col items-center gap-4 sm:gap-5 pt-1 pb-2">
+            {/* Mobile (< 640px): Staggered 3+2 (or 2+2) tactile layout so every envelope fits 100% unclipped */}
+            <div className="sm:hidden w-full flex flex-col items-center gap-3.5 py-2">
+              {(() => {
+                const topRowCount =
+                  visibleDeck.length <= 3
+                    ? visibleDeck.length
+                    : visibleDeck.length === 4
+                      ? 2
+                      : 3;
+                const topRow = visibleDeck.slice(0, topRowCount);
+                const bottomRow = visibleDeck.slice(topRowCount);
+
+                const renderMobileRow = (
+                  row: EnvelopeVariant[],
+                  startIndex: number
+                ) => (
+                  <div className="flex items-center justify-center gap-2.5">
+                    {row.map((env, i) => {
+                      const realIdx = startIndex + i;
+                      const mid = (row.length - 1) / 2;
+                      const offset = i - mid;
+                      const angle = offset * 4.5;
+                      const archY = Math.abs(offset) * 4;
+                      return (
+                        <button
+                          key={env.id}
+                          type="button"
+                          onClick={() => {
+                            setDrawError("");
+                            setSelectedIdx(realIdx);
+                          }}
+                          style={{
+                            transform: `rotate(${angle}deg) translateY(${archY}px)`,
+                          }}
+                          className="relative w-[104px] h-[156px] shrink-0 cursor-pointer bg-transparent border-0 p-0 transition-transform duration-200 active:scale-95 focus:outline-none"
+                          aria-label={`Chọn phong bao ${env.label}`}
+                        >
+                          <RedEnvelopeArtwork variant={env} compact />
+                        </button>
+                      );
+                    })}
+                  </div>
+                );
+
+                return (
+                  <>
+                    {renderMobileRow(topRow, 0)}
+                    {bottomRow.length > 0 &&
+                      renderMobileRow(bottomRow, topRowCount)}
+                  </>
+                );
+              })()}
+            </div>
+
+            {/* Desktop (>= 640px): Full 5-card playing-hand arc */}
+            <div className="hidden sm:flex relative w-full items-center justify-center min-h-[290px] py-4">
               <div className="flex items-center justify-center">
                 {visibleDeck.map((env, idx) => {
                   const mid = (visibleDeck.length - 1) / 2;
@@ -954,7 +1010,7 @@ export function LixiClaimClient({
                         marginLeft: idx === 0 ? 0 : "-16px",
                         zIndex: 10 + idx,
                       }}
-                      className="group relative w-[134px] h-[202px] sm:w-[154px] sm:h-[232px] shrink-0 cursor-pointer bg-transparent border-0 p-0 transition-all duration-300 hover:!-translate-y-6 hover:!rotate-0 hover:!z-40 focus:outline-none"
+                      className="group relative w-[152px] h-[230px] shrink-0 cursor-pointer bg-transparent border-0 p-0 transition-all duration-300 hover:!-translate-y-6 hover:!rotate-0 hover:!z-40 focus:outline-none"
                       aria-label={`Chọn phong bao ${env.label}`}
                     >
                       <RedEnvelopeArtwork variant={env} compact />
@@ -964,35 +1020,35 @@ export function LixiClaimClient({
               </div>
             </div>
 
-            {/* Handwritten Prompt Under the Fanned Deck */}
-            <div className="flex items-center gap-2 text-[#7A5B4B]">
+            {/* Handwritten Prompt Under the Deck */}
+            <div className="inline-flex items-center justify-center gap-1.5 text-[#7A5B4B] px-2">
               <svg
-                width="22"
-                height="22"
+                width="20"
+                height="20"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
-                className="-mt-2 text-[#C81E2B]"
+                className="-mt-1.5 shrink-0 text-[#C81E2B]"
               >
                 <path
                   d="M7 18C5 13 6 7 12 4M12 4L8 4.5M12 4L11 8"
                   stroke="currentColor"
-                  strokeWidth="1.7"
+                  strokeWidth="1.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
-              <span className="font-hand text-[22px] text-[#3F2E27]">
-                Chạm chọn 1 phong bao hợp vía của cậu nha!
+              <span className="font-hand text-[20px] sm:text-[22px] text-[#3F2E27] text-center">
+                Chạm chọn 1 phong bao hợp vía nha!
               </span>
             </div>
           </div>
         ) : (
           /* ---------- STAGE 2: CHOSEN 3D ENVELOPE CENTER STAGE + MINIMAL UNSEAL TAG ---------- */
-          <div className="w-full max-w-[380px] flex flex-col items-center gap-5 animate-fade-in">
+          <div className="w-full max-w-[380px] flex flex-col items-center gap-4 sm:gap-5 animate-fade-in">
             {/* Physical 3D Red Envelope */}
             <div
-              className="relative w-[224px] h-[324px]"
+              className="relative w-[196px] h-[284px] sm:w-[224px] sm:h-[324px]"
               style={{ perspective: "900px" }}
             >
               {/* Rising Ivory Letter Slip Inside Envelope During 3D Flap Flip */}
@@ -1046,7 +1102,7 @@ export function LixiClaimClient({
                 autoFocus
                 required
                 disabled={unsealStage !== "idle"}
-                className="h-[44px] px-3.5 rounded-[11px] text-[14.5px] bg-[#FAF6EE] text-[#1F1714] placeholder:text-[#9C897B] border border-[#E2D3BC] focus:border-[#C81E2B] outline-none transition-colors"
+                className="h-[44px] px-3.5 rounded-[11px] text-[16px] sm:text-[14.5px] bg-[#FAF6EE] text-[#1F1714] placeholder:text-[#9C897B] border border-[#E2D3BC] focus:border-[#C81E2B] outline-none transition-colors"
               />
 
               {campaign.requiresPin && (
@@ -1061,7 +1117,7 @@ export function LixiClaimClient({
                   }
                   required
                   disabled={unsealStage !== "idle"}
-                  className="h-[44px] px-3.5 rounded-[11px] text-[14.5px] bg-[#FAF6EE] text-[#1F1714] placeholder:text-[#9C897B] border border-[#E2D3BC] focus:border-[#C81E2B] outline-none transition-colors"
+                  className="h-[44px] px-3.5 rounded-[11px] text-[16px] sm:text-[14.5px] bg-[#FAF6EE] text-[#1F1714] placeholder:text-[#9C897B] border border-[#E2D3BC] focus:border-[#C81E2B] outline-none transition-colors"
                 />
               )}
 
@@ -1246,7 +1302,7 @@ export function LixiClaimClient({
                     <select
                       value={bankCode}
                       onChange={(e) => setBankCode(e.target.value)}
-                      className="h-[42px] px-3 rounded-[10px] text-[14px] bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
+                      className="h-[42px] px-3 rounded-[10px] text-[16px] sm:text-[14px] bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
                     >
                       {VIETQR_BANKS.map((b) => (
                         <option key={b.code} value={b.code}>
@@ -1272,7 +1328,7 @@ export function LixiClaimClient({
                           : "Nhập chính xác số tài khoản"
                       }
                       required
-                      className="h-[42px] px-3.5 rounded-[10px] text-[14px] font-mono-code bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
+                      className="h-[42px] px-3.5 rounded-[10px] text-[16px] sm:text-[14px] font-mono-code bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
                     />
                   </div>
 
@@ -1285,7 +1341,7 @@ export function LixiClaimClient({
                       value={accountHolder}
                       onChange={(e) => setAccountHolder(e.target.value)}
                       placeholder="VD: NGUYEN VAN A"
-                      className="h-[42px] px-3.5 rounded-[10px] text-[14px] font-mono-code uppercase bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
+                      className="h-[42px] px-3.5 rounded-[10px] text-[16px] sm:text-[14px] font-mono-code uppercase bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
                     />
                   </div>
                 </>
@@ -1300,7 +1356,7 @@ export function LixiClaimClient({
                   value={wishMessage}
                   onChange={(e) => setWishMessage(e.target.value)}
                   placeholder="Chúc Thắng năm mới..."
-                  className="p-3 rounded-[10px] text-[14px] bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] resize-y outline-none"
+                  className="p-3 rounded-[10px] text-[16px] sm:text-[14px] bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] resize-y outline-none"
                 />
               </div>
 
