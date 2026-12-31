@@ -1306,7 +1306,7 @@ export function LixiClaimClient({
                     >
                       {VIETQR_BANKS.map((b) => (
                         <option key={b.code} value={b.code}>
-                          {b.shortName} — {b.name}
+                          {b.shortName}
                         </option>
                       ))}
                     </select>
@@ -1328,7 +1328,7 @@ export function LixiClaimClient({
                           : "Nhập chính xác số tài khoản"
                       }
                       required
-                      className="h-[42px] px-3.5 rounded-[10px] text-[16px] sm:text-[14px] font-mono-code bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
+                      className="h-[42px] px-3.5 rounded-[10px] text-[16px] sm:text-[14px] tracking-wide bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
                     />
                   </div>
 
@@ -1341,7 +1341,7 @@ export function LixiClaimClient({
                       value={accountHolder}
                       onChange={(e) => setAccountHolder(e.target.value)}
                       placeholder="VD: NGUYEN VAN A"
-                      className="h-[42px] px-3.5 rounded-[10px] text-[16px] sm:text-[14px] font-mono-code uppercase bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
+                      className="h-[42px] px-3.5 rounded-[10px] text-[16px] sm:text-[14px] uppercase placeholder:normal-case bg-[#FAF6EE] text-[#1F1714] border border-[#E2D3BC] outline-none"
                     />
                   </div>
                 </>
