@@ -418,13 +418,73 @@ export async function getGalleryImages(limitCount?: number): Promise<MediaItem[]
   }
 }
 
+async function fetchLiveTrackOEmbed(
+  rawUrl: string,
+  source: "spotify" | "youtube"
+): Promise<{ title?: string; coverUrl?: string }> {
+  try {
+    const cleanUrl = source === "spotify" ? rawUrl.split("?")[0] : rawUrl;
+    const endpoint =
+      source === "spotify"
+        ? `https://open.spotify.com/oembed?url=${encodeURIComponent(cleanUrl)}`
+        : `https://www.youtube.com/oembed?url=${encodeURIComponent(rawUrl)}&format=json`;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 2500);
+    const res = await fetch(endpoint, {
+      signal: ctrl.signal,
+      next: { revalidate: 300 },
+    });
+    clearTimeout(timer);
+    if (!res.ok) return {};
+    const data = (await res.json()) as { title?: string; thumbnail_url?: string };
+    return {
+      title: data.title?.trim() || undefined,
+      coverUrl: data.thumbnail_url?.trim() || undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
 export async function getMusicTracks(limitCount?: number): Promise<MusicTrack[]> {
   const db = getAdminDb();
   if (!db) return [];
   try {
     const snap = await db.collection("music").orderBy("createdAt", "desc").get();
-    const tracks = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as MusicTrack);
-    return limitCount ? tracks.slice(0, limitCount) : tracks;
+    const allTracks = snap.docs.map(
+      (d) => ({ id: d.id, ...d.data() }) as MusicTrack & { customTitle?: boolean }
+    );
+    const sliced = limitCount ? allTracks.slice(0, limitCount) : allTracks;
+
+    const synced = await Promise.all(
+      sliced.map(async (track) => {
+        const meta = await fetchLiveTrackOEmbed(track.url, track.source);
+        const nextCover = meta.coverUrl || track.coverUrl;
+        const nextTitle =
+          !track.customTitle && meta.title ? meta.title : track.title;
+
+        if (
+          (nextCover && nextCover !== track.coverUrl) ||
+          (nextTitle && nextTitle !== track.title)
+        ) {
+          const patch: Record<string, string> = {};
+          if (nextCover && nextCover !== track.coverUrl) patch.coverUrl = nextCover;
+          if (nextTitle && nextTitle !== track.title) patch.title = nextTitle;
+          db.collection("music")
+            .doc(track.id)
+            .update(patch)
+            .catch(() => null);
+        }
+
+        return {
+          ...track,
+          title: nextTitle,
+          ...(nextCover ? { coverUrl: nextCover } : {}),
+        };
+      })
+    );
+
+    return synced;
   } catch {
     return [];
   }

@@ -49,11 +49,17 @@ export async function POST(req: Request) {
     const source = parsed.data.url.includes("spotify.com") ? "spotify" : "youtube";
     const cleanUrl = source === "spotify" ? parsed.data.url.split("?")[0] : parsed.data.url;
     const meta = await fetchTrackMeta(parsed.data.url, source);
-    const title = parsed.data.title.trim() || meta.title || (source === "spotify" ? "Spotify Playlist" : "YouTube Video");
+    const manualTitle = parsed.data.title.trim();
+    const title =
+      manualTitle ||
+      meta.title ||
+      (source === "spotify" ? "Spotify Playlist" : "YouTube Video");
+    const customTitle = Boolean(manualTitle && manualTitle !== meta.title);
     const existingCount = (await db.collection("music").count().get()).data().count;
 
     const docData = {
       title,
+      customTitle,
       url: cleanUrl,
       source,
       mood: parsed.data.mood || (source === "spotify" ? "Spotify Playlist" : "YouTube"),

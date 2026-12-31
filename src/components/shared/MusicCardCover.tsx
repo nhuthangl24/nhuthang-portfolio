@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import type { MusicSource } from "@/types/portfolio";
 
 const GRADIENTS = [
@@ -20,16 +22,23 @@ export function MusicCardCover({
   coverUrl?: string;
   title?: string;
 }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const bg = GRADIENTS[Math.abs(gradientIndex) % GRADIENTS.length];
+  const showImage = Boolean(coverUrl && failedUrl !== coverUrl);
+
   return (
     <div
       className="relative aspect-square rounded-[12px] overflow-hidden"
       style={{ background: bg }}
     >
-      {coverUrl ? (
+      {showImage ? (
+        // eslint-disable-next-line @next/next/no-img-element
         <img
           src={coverUrl}
           alt={title || (source === "spotify" ? "Spotify cover" : "YouTube cover")}
+          onError={() => {
+            if (coverUrl) setFailedUrl(coverUrl);
+          }}
           className="absolute inset-0 w-full h-full object-cover"
           loading="lazy"
         />
