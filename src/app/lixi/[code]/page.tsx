@@ -15,13 +15,13 @@ export async function generateMetadata({
   const data = await getPublicLixiPageData(code);
   if (!data) {
     return {
-      title: "Phong bao lì xì không tồn tại · nhuthang.me",
+      title: "Phong bao lì xì không tồn tại",
     };
   }
 
   const { campaign } = data;
-  const title = `🧧 ${campaign.title} — Lì xì đầu năm từ Như Thắng`;
-  const description = `${campaign.hostMessage} (Còn ${campaign.remainingCount}/${campaign.totalSlots} phong bao đang mở!)`;
+  const title = `${campaign.title} — Phong bao lì xì từ Như Thắng`;
+  const description = `${campaign.hostMessage} · Còn ${campaign.remainingCount}/${campaign.totalSlots} phong bao đầu xuân.`;
 
   return {
     title,
@@ -39,7 +39,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function PublicLixiPage({
+export default async function StandaloneLixiPage({
   params,
 }: {
   params: Promise<{ code: string }>;

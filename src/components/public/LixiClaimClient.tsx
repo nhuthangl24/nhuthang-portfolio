@@ -43,6 +43,81 @@ function formatCountdown(diffMs: number): string {
   return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
 }
 
+function maskAccount(acc?: string): string {
+  if (!acc) return "";
+  const clean = acc.trim();
+  if (clean.length <= 4) return clean;
+  return `•••• ${clean.slice(-4)}`;
+}
+
+/** Traditional East-Asian filigree corner ornament SVG */
+function CornerOrnament({
+  position,
+  color = "currentColor",
+}: {
+  position: "tl" | "tr" | "bl" | "br";
+  color?: string;
+}) {
+  const rotate =
+    position === "tl"
+      ? "rotate(0)"
+      : position === "tr"
+        ? "rotate(90)"
+        : position === "br"
+          ? "rotate(180)"
+          : "rotate(270)";
+
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      style={{ transform: rotate }}
+      className="pointer-events-none select-none"
+    >
+      <path
+        d="M1.5 22.5V1.5H22.5M1.5 8.5H8.5V1.5M5 13.5H13.5V5"
+        stroke={color}
+        strokeWidth="1.2"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
+/** Ornamental horizontal divider with diamond motif */
+function GoldDivider({ color = "#D6B168" }: { color?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="flex items-center justify-center gap-3 w-full opacity-75 select-none"
+    >
+      <span
+        className="h-[1px] flex-1 max-w-[68px]"
+        style={{
+          background: `linear-gradient(90deg, transparent, ${color})`,
+        }}
+      />
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+        <path
+          d="M6 0.8L11.2 6L6 11.2L0.8 6L6 0.8Z"
+          stroke={color}
+          strokeWidth="1.2"
+        />
+        <circle cx="6" cy="6" r="1.5" fill={color} />
+      </svg>
+      <span
+        className="h-[1px] flex-1 max-w-[68px]"
+        style={{
+          background: `linear-gradient(270deg, transparent, ${color})`,
+        }}
+      />
+    </div>
+  );
+}
+
 export function LixiClaimClient({
   initialCampaign,
   initialLeaderboard,
@@ -77,7 +152,9 @@ export function LixiClaimClient({
   const [justOpened, setJustOpened] = useState(false);
   const [drawError, setDrawError] = useState("");
 
-  // Bank & wish submission form
+  // Modal sheet for Bank & Wish submission (keeps the Gift Card clean & editorial!)
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetMode, setSheetMode] = useState<"bank" | "wish">("bank");
   const [bankCode, setBankCode] = useState(initialMyClaim?.bankCode || "VCB");
   const [bankAccount, setBankAccount] = useState(
     initialMyClaim?.bankAccount || ""
@@ -93,9 +170,6 @@ export function LixiClaimClient({
     type: "ok" | "err";
     text: string;
   } | null>(null);
-  const [editingBank, setEditingBank] = useState(
-    !Boolean(initialMyClaim?.bankAccount)
-  );
 
   // Live clock for scheduled startsAt countdown
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -109,6 +183,16 @@ export function LixiClaimClient({
     }, 1000);
     return () => window.clearInterval(timer);
   }, [campaign.startsAt]);
+
+  // Close modal on Escape
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSheetOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheetOpen]);
 
   // Restore claim in Zalo/Messenger WebViews if cookie was stripped
   useEffect(() => {
@@ -134,7 +218,6 @@ export function LixiClaimClient({
               setBankAccount(data.myClaim.bankAccount || "");
               setAccountHolder(data.myClaim.accountHolder || "");
               setWishMessage(data.myClaim.wishMessage || "");
-              setEditingBank(!Boolean(data.myClaim.bankAccount));
             }
             if (data?.campaign) setCampaign(data.campaign);
             if (data?.leaderboard) setLeaderboard(data.leaderboard);
@@ -163,11 +246,11 @@ export function LixiClaimClient({
     setDrawError("");
 
     if (!recipientName.trim()) {
-      setDrawError("Nhập tên hoặc biệt danh của cậu trước khi mở bao nha!");
+      setDrawError("Nhập tên hoặc biệt danh của cậu trước khi mở bao nha.");
       return;
     }
     if (campaign.requiresPin && !pin.trim()) {
-      setDrawError("Đợt lì xì này có mã mở bao — nhập mã bên dưới nha!");
+      setDrawError("Vui lòng nhập mã mở phong bao.");
       return;
     }
 
@@ -212,7 +295,6 @@ export function LixiClaimClient({
       setBankAccount(claimed.bankAccount || "");
       setAccountHolder(claimed.accountHolder || "");
       setWishMessage(claimed.wishMessage || "");
-      setEditingBank(!Boolean(claimed.bankAccount));
 
       if (data.campaign) setCampaign(data.campaign);
       if (data.leaderboard) setLeaderboard(data.leaderboard);
@@ -220,7 +302,7 @@ export function LixiClaimClient({
         setJustOpened(true);
       }
     } catch {
-      setDrawError("Kết nối chập chờn, cậu bấm mở lại thử nha!");
+      setDrawError("Kết nối chập chờn, cậu chạm mở lại thử nha.");
     } finally {
       setDrawing(false);
     }
@@ -231,10 +313,15 @@ export function LixiClaimClient({
     if (!myClaim) return;
     setBankFeedback(null);
 
-    if (myClaim.amount > 0 && !myClaim.paid && !bankAccount.trim()) {
+    if (
+      sheetMode === "bank" &&
+      myClaim.amount > 0 &&
+      !myClaim.paid &&
+      !bankAccount.trim()
+    ) {
       setBankFeedback({
         type: "err",
-        text: "Nhập số tài khoản (hoặc SĐT MoMo) để Thắng chuyển lộc nha!",
+        text: "Vui lòng nhập số tài khoản hoặc SĐT ví MoMo.",
       });
       return;
     }
@@ -249,7 +336,7 @@ export function LixiClaimClient({
           body: JSON.stringify({
             claimId: myClaim.id,
             claimSecret,
-            bankCode,
+            bankCode: myClaim.bankAccount || sheetMode === "bank" ? bankCode : "",
             bankAccount: bankAccount.trim(),
             accountHolder: accountHolder.trim(),
             wishMessage: wishMessage.trim(),
@@ -268,274 +355,701 @@ export function LixiClaimClient({
 
       setMyClaim(data.claim);
       if (data.leaderboard) setLeaderboard(data.leaderboard);
-      setEditingBank(false);
-      setBankFeedback({
-        type: "ok",
-        text:
-          myClaim.amount > 0
-            ? "Đã gửi thông tin nhận lộc & lời chúc tới Như Thắng! 🧧"
-            : "Đã gửi lời chúc năm mới tới Như Thắng! ✿",
-      });
+      setSheetOpen(false);
     } catch {
       setBankFeedback({
         type: "err",
-        text: "Lỗi kết nối, cậu bấm gửi lại giúp nha.",
+        text: "Lỗi kết nối, cậu bấm lưu lại giúp nha.",
       });
     } finally {
       setSavingBank(false);
     }
   };
 
+  const openBankSheet = (mode: "bank" | "wish") => {
+    setBankFeedback(null);
+    setSheetMode(mode);
+    setSheetOpen(true);
+  };
+
   const selectedBankInfo = VIETQR_BANKS.find((b) => b.code === bankCode);
-  const progressPct =
-    campaign.totalSlots > 0
-      ? Math.min(100, Math.round((campaign.claimedCount / campaign.totalSlots) * 100))
-      : 0;
 
   return (
-    <div className="max-w-[780px] mx-auto w-full flex flex-col gap-9 pt-2 pb-10">
-      {/* Top Festive Eyebrow */}
-      <div className="text-center flex flex-col items-center gap-2">
-        <span
-          className="inline-flex items-center gap-2 font-mono-code text-[12px] font-semibold px-3.5 py-1 rounded-full"
-          style={{
-            background: "#FCEAE6",
-            color: "#B91C2E",
-            border: "1px solid #F5C2C7",
-          }}
-        >
-          <span>🧧 PHONG BAO KHAI XUÂN</span>
-          <span>·</span>
-          <span>
-            Còn {campaign.remainingCount}/{campaign.totalSlots} bao
-          </span>
-        </span>
+    <div
+      className="relative min-h-screen w-full overflow-x-hidden flex flex-col items-center px-4 py-8 sm:py-12"
+      style={{
+        background:
+          "radial-gradient(ellipse at 50% 8%, #68121E 0%, #34070D 55%, #1A0306 100%)",
+        color: "#FCF5E5",
+      }}
+    >
+      {/* Subtle Silk Lattice Background Pattern */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-[0.055]"
+        style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M22 0L44 22L22 44L0 22L22 0ZM22 7L7 22L22 37L37 22L22 7Z' fill='none' stroke='%23F4D48C' stroke-width='1'/%3E%3C/svg%3E")`,
+        }}
+      />
 
-        <h1 className="m-0 font-display font-bold text-[28px] sm:text-[34px] leading-[1.22]">
-          {campaign.title}
-        </h1>
-      </div>
+      {/* Soft Ambient Golden Glow Behind the Envelope */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 w-[360px] h-[360px] rounded-full blur-[110px] opacity-30"
+        style={{ background: "#F59E0B" }}
+      />
 
-      {/* STAGE A: User already opened an envelope */}
-      {myClaim ? (
-        <div
-          className="relative rounded-[22px] overflow-hidden shadow-xl transition-all"
-          style={{
-            background: "#FFFDF7",
-            color: "#241614",
-            border: "2px solid #E6C79C",
-          }}
-        >
-          {/* Red & Gold Lacquer Header */}
-          <div
-            className="relative pt-7 pb-10 px-6 text-center overflow-hidden"
+      <div className="relative z-10 w-full max-w-[430px] flex flex-col items-center gap-6">
+        {/* Whisper-Minimal Top Bar */}
+        <div className="w-full flex items-center justify-between px-1 text-[11px] font-mono-code tracking-[0.14em] uppercase text-[#E7C98B]/85">
+          <span>Xuân Đầu Năm · Như Thắng</span>
+          <span
+            className="px-2.5 py-1 rounded-full tracking-normal font-semibold"
             style={{
-              background: "linear-gradient(145deg, #CF1E33 0%, #961322 100%)",
-              color: "#FFFDF7",
+              background: "rgba(243, 213, 146, 0.12)",
+              border: "1px solid rgba(243, 213, 146, 0.28)",
+              color: "#F7DF9C",
             }}
           >
-            {justOpened && (
+            Còn {campaign.remainingCount}/{campaign.totalSlots} bao
+          </span>
+        </div>
+
+        {/* ==================== STAGE A: OPENED DÓ-PAPER GIFT CARD ==================== */}
+        {myClaim ? (
+          <div
+            className={`w-full flex flex-col items-center ${
+              justOpened ? "animate-fade-in" : ""
+            }`}
+          >
+            {/* Ivory Dó-Paper Letter Card rising out of a Vermilion Envelope Pocket */}
+            <div className="relative w-full">
+              {/* Main Dó-Paper Keepsake Card */}
               <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-30"
+                className="relative w-full rounded-[20px] px-7 pt-10 pb-10 sm:px-9 flex flex-col items-center text-center shadow-2xl"
+                style={{
+                  background:
+                    "linear-gradient(180deg, #FFFDF7 0%, #F9F1E1 100%)",
+                  color: "#2A1815",
+                  border: "1.5px solid #DFC28B",
+                  boxShadow:
+                    "0 26px 60px -15px rgba(0, 0, 0, 0.65), inset 0 0 0 5px #FFFDF7, inset 0 0 0 6px rgba(212, 168, 92, 0.35)",
+                }}
               >
-                <div className="w-64 h-64 rounded-full bg-[#FBBF24] blur-3xl animate-pulse" />
-              </div>
-            )}
+                {/* 4 Gold Filigree Inner Corners */}
+                <div className="absolute top-3.5 left-3.5 text-[#C89D54]/75">
+                  <CornerOrnament position="tl" />
+                </div>
+                <div className="absolute top-3.5 right-3.5 text-[#C89D54]/75">
+                  <CornerOrnament position="tr" />
+                </div>
+                <div className="absolute bottom-3.5 left-3.5 text-[#C89D54]/75">
+                  <CornerOrnament position="bl" />
+                </div>
+                <div className="absolute bottom-3.5 right-3.5 text-[#C89D54]/75">
+                  <CornerOrnament position="br" />
+                </div>
 
-            <span className="font-mono-code text-[11px] uppercase tracking-[0.16em] text-[#FDE68A]">
-              Lộc Đầu Năm Dành Tặng {myClaim.recipientName}
-            </span>
-
-            {myClaim.tierLabel ? (
-              <div className="mt-2">
-                <span className="inline-block px-3 py-0.5 rounded-full text-[12px] font-semibold bg-[#FBBF24] text-[#7F1D1D]">
-                  ✨ {myClaim.tierLabel}
-                </span>
-              </div>
-            ) : null}
-
-            <div className="mt-3 font-display font-bold text-[42px] sm:text-[52px] leading-none tracking-tight text-[#FEF08A] drop-shadow-sm">
-              {myClaim.amount > 0 ? formatVnd(myClaim.amount) : "Lộc Bình An ✿"}
-            </div>
-
-            {/* Carved Seal Medallion */}
-            <div
-              className="absolute left-1/2 -bottom-6 -translate-x-1/2 w-13 h-13 rounded-[12px] rotate-3 flex items-center justify-center shadow-lg"
-              style={{
-                background: "#FBBF24",
-                color: "#7F1D1D",
-                border: "2.5px solid #FFFDF7",
-              }}
-            >
-              <span lang="zh" className="text-[26px] font-bold leading-none">
-                {myClaim.seal}
-              </span>
-            </div>
-          </div>
-
-          {/* Do-Paper Fortune & Bank Submission Body */}
-          <div className="pt-11 pb-7 px-6 sm:px-9 flex flex-col gap-6">
-            {/* Fortune Blessing */}
-            <div className="text-center flex flex-col items-center gap-2.5">
-              <span
-                className="font-mono-code text-[11px] px-3 py-0.5 rounded-full font-semibold"
-                style={{ background: "#FCEAE6", color: "#B91C2E" }}
-              >
-                Ấn triện: {myClaim.sealReading}
-              </span>
-
-              <p className="m-0 max-w-[540px] text-[16px] leading-[1.75] text-[#3B2822]">
-                “{myClaim.fortuneText}”
-              </p>
-
-              <span className="font-hand text-[22px] text-[#C81E32] -rotate-1">
-                — Chúc mừng năm mới, Như Thắng ✿
-              </span>
-            </div>
-
-            {/* Transfer Status Banner */}
-            {myClaim.amount > 0 && (
-              <div
-                className="rounded-[12px] px-4 py-3 text-[14px] flex flex-wrap items-center justify-between gap-2"
-                style={
-                  myClaim.paid
-                    ? {
-                        background: "#DCFCE7",
-                        color: "#14532D",
-                        border: "1px solid #86EFAC",
-                      }
-                    : myClaim.bankAccount
-                      ? {
-                          background: "#FEF3C7",
-                          color: "#78350F",
-                          border: "1px solid #FDE68A",
-                        }
-                      : {
-                          background: "#FCEAE6",
-                          color: "#991B1B",
-                          border: "1px solid #FECACA",
-                        }
-                }
-              >
-                {myClaim.paid ? (
-                  <span>
-                    <b>✓ Như Thắng đã chuyển lộc!</b> Cậu kiểm tra tài khoản{" "}
-                    <b>{myClaim.bankName}</b> nha.
-                  </span>
-                ) : myClaim.bankAccount ? (
-                  <span>
-                    <b>⏳ Đã ghi nhận tài khoản ({myClaim.bankName} · {myClaim.bankAccount})</b>{" "}
-                    — chờ Thắng quét QR chuyển lộc nha!
-                  </span>
-                ) : (
-                  <span>
-                    <b>👇 Điền tài khoản ngân hàng / MoMo</b> bên dưới để Thắng chuyển lộc cho cậu nhé!
-                  </span>
-                )}
-
-                {!myClaim.paid && myClaim.bankAccount && !editingBank && (
-                  <button
-                    type="button"
-                    onClick={() => setEditingBank(true)}
-                    className="text-[13px] font-semibold underline cursor-pointer"
+                {/* Traditional Square Vermilion Cinnabar Stamp (Unclipped!) */}
+                <div className="flex flex-col items-center gap-2">
+                  <div
+                    lang="zh"
+                    className="w-[50px] h-[50px] rounded-[8px] flex items-center justify-center select-none -rotate-2"
+                    style={{
+                      background: "#C21D2B",
+                      color: "#FFFDF7",
+                      border: "2px solid #991420",
+                      boxShadow:
+                        "inset 0 0 0 2px #FFFDF7, 0 4px 12px rgba(194, 29, 43, 0.24)",
+                    }}
                   >
-                    Sửa STK
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Bank & Wish Form */}
-            <form
-              onSubmit={handleSaveBankAndWish}
-              className="rounded-[14px] p-5 flex flex-col gap-4"
-              style={{
-                background: "#FAF4E8",
-                border: "1px solid #E8D8BE",
-              }}
-            >
-              {myClaim.amount > 0 && !myClaim.paid && editingBank && (
-                <>
-                  <div className="flex flex-col gap-0.5">
-                    <h3 className="m-0 font-display font-bold text-[16px] text-[#241614]">
-                      Thông tin nhận chuyển khoản lì xì
-                    </h3>
-                    <span className="text-[12px] text-[#6B564D]">
-                      🔒 Chỉ một mình Thắng thấy thông tin này để quét mã VietQR, tuyệt đối không hiển thị công khai.
+                    <span className="text-[26px] font-bold leading-none">
+                      {myClaim.seal}
                     </span>
                   </div>
+                  <span className="font-mono-code text-[10.5px] uppercase tracking-[0.18em] text-[#9E2A2B] font-semibold">
+                    Ấn triện · {myClaim.sealReading}
+                  </span>
+                </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[13px] font-semibold text-[#3B2822]">
-                        Ngân hàng / Ví điện tử
-                      </label>
-                      <select
-                        value={bankCode}
-                        onChange={(e) => setBankCode(e.target.value)}
-                        className="h-[42px] px-3 rounded-[10px] text-[14px] bg-white text-[#241614] border border-[#DEC9A8]"
+                {/* Campaign & Recipient Subtitle */}
+                <div className="mt-4 text-[13px] text-[#7A5C4F]">
+                  {campaign.title} · Gửi <b className="text-[#2A1815]">{myClaim.recipientName}</b>
+                </div>
+
+                {myClaim.tierLabel ? (
+                  <span
+                    className="mt-2 inline-block px-3 py-0.5 rounded-full text-[11.5px] font-semibold"
+                    style={{
+                      background: "#F7E7C4",
+                      color: "#8A4B08",
+                      border: "1px solid #E3C27D",
+                    }}
+                  >
+                    {myClaim.tierLabel}
+                  </span>
+                ) : null}
+
+                {/* Hero Lucky Money Amount */}
+                <div
+                  className="mt-2.5 mb-3 font-display font-bold text-[44px] sm:text-[50px] leading-none tracking-[-0.02em]"
+                  style={{ color: "#B81826" }}
+                >
+                  {myClaim.amount > 0 ? formatVnd(myClaim.amount) : "Lộc Bình An"}
+                </div>
+
+                <GoldDivider color="#CCA25A" />
+
+                {/* Fortune Blessing Quote */}
+                <p className="m-0 mt-4 text-[15px] leading-[1.78] text-[#3F2A24] max-w-[330px]">
+                  “{myClaim.fortuneText}”
+                </p>
+
+                <div className="mt-3 font-hand text-[22px] text-[#B81826] -rotate-1 select-none">
+                  — Chúc mừng năm mới, Như Thắng
+                </div>
+
+                {/* Progressive Payout Action Strip (Clean, Zero Form Clutter!) */}
+                <div className="w-full mt-6 pt-5 border-t border-[#E8D8BC] flex flex-col gap-2.5">
+                  {myClaim.amount > 0 ? (
+                    myClaim.paid ? (
+                      <div
+                        className="w-full rounded-[12px] px-4 py-3 text-[13px] flex items-center justify-between"
+                        style={{
+                          background: "#ECFDF3",
+                          color: "#14532D",
+                          border: "1px solid #A7F3D0",
+                        }}
                       >
-                        {VIETQR_BANKS.map((b) => (
-                          <option key={b.code} value={b.code}>
-                            {b.shortName} — {b.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                        <span className="font-semibold">
+                          ✓ Như Thắng đã chuyển lộc
+                        </span>
+                        <span className="font-mono-code text-[12px]">
+                          {myClaim.bankName} {maskAccount(myClaim.bankAccount)}
+                        </span>
+                      </div>
+                    ) : myClaim.bankAccount ? (
+                      <div
+                        className="w-full rounded-[12px] px-4 py-3 text-left flex items-center justify-between gap-2"
+                        style={{
+                          background: "#F5ECDC",
+                          border: "1px solid #E2CCA5",
+                        }}
+                      >
+                        <div className="flex flex-col">
+                          <span className="text-[11px] uppercase font-mono-code tracking-wider text-[#8C683A]">
+                            Chờ chủ xị chuyển lộc
+                          </span>
+                          <span className="text-[13.5px] font-semibold text-[#2A1815]">
+                            {myClaim.bankName} ·{" "}
+                            <span className="font-mono-code">
+                              {myClaim.bankAccount}
+                            </span>
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openBankSheet("bank")}
+                          className="px-3 py-1.5 rounded-[8px] text-[12px] font-semibold cursor-pointer"
+                          style={{
+                            background: "#FFFDF7",
+                            color: "#9E1B28",
+                            border: "1px solid #DEC69C",
+                          }}
+                        >
+                          Đổi STK
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => openBankSheet("bank")}
+                        className="w-full h-[46px] rounded-[12px] font-display font-bold text-[15px] cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 shadow-md"
+                        style={{
+                          background:
+                            "linear-gradient(135deg, #C81D2B 0%, #99121E 100%)",
+                          color: "#FFF9EC",
+                          border: "1px solid #E5B96E",
+                        }}
+                      >
+                        Nhập tài khoản nhận lộc →
+                      </button>
+                    )
+                  ) : null}
 
+                  {/* Secondary Wish Link / Preview */}
+                  <button
+                    type="button"
+                    onClick={() => openBankSheet("wish")}
+                    className="text-[13px] font-medium cursor-pointer py-1 transition-opacity hover:opacity-80"
+                    style={{ color: "#7C5846" }}
+                  >
+                    {myClaim.wishMessage
+                      ? `Lời chúc đã gửi: “${myClaim.wishMessage}” (Sửa)`
+                      : "Viết lời chúc đầu năm gửi lại cho Thắng ✎"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Decorative Red Envelope Pocket Lip Tucked Under the Card */}
+              <div
+                aria-hidden="true"
+                className="mx-3 h-4 rounded-b-[16px]"
+                style={{
+                  background:
+                    "linear-gradient(180deg, #A31320 0%, #7D0C16 100%)",
+                  borderLeft: "1px solid rgba(235, 199, 128, 0.45)",
+                  borderRight: "1px solid rgba(235, 199, 128, 0.45)",
+                  borderBottom: "1.5px solid rgba(235, 199, 128, 0.55)",
+                }}
+              />
+            </div>
+          </div>
+        ) : (
+          /* ==================== STAGE B: SEALED RED ENVELOPE ==================== */
+          <div
+            className="relative w-full rounded-[24px] p-3.5 shadow-2xl"
+            style={{
+              background:
+                "linear-gradient(165deg, #C41A28 0%, #98101C 58%, #7C0B15 100%)",
+              border: "1.5px solid #E6C17A",
+              boxShadow:
+                "0 28px 65px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 236, 191, 0.35)",
+            }}
+          >
+            {/* Inner Gold Foil Frame */}
+            <div
+              className="relative w-full rounded-[17px] px-7 pt-9 pb-10 flex flex-col items-center text-center"
+              style={{
+                border: "1px solid rgba(244, 212, 140, 0.36)",
+              }}
+            >
+              {/* 4 Gold Filigree Corner Ornaments */}
+              <div className="absolute top-2.5 left-2.5 text-[#F4D48C]/75">
+                <CornerOrnament position="tl" />
+              </div>
+              <div className="absolute top-2.5 right-2.5 text-[#F4D48C]/75">
+                <CornerOrnament position="tr" />
+              </div>
+              <div className="absolute bottom-2.5 left-2.5 text-[#F4D48C]/75">
+                <CornerOrnament position="bl" />
+              </div>
+              <div className="absolute bottom-2.5 right-2.5 text-[#F4D48C]/75">
+                <CornerOrnament position="br" />
+              </div>
+
+              {/* Envelope Flap Curve + Unclipped Gold Coin Medallion */}
+              <div className="w-full flex flex-col items-center">
+                <span className="font-mono-code text-[10.5px] uppercase tracking-[0.2em] text-[#F4D48C]/90">
+                  Phong Bao Khai Xuân
+                </span>
+
+                <h1 className="m-0 mt-2 font-display font-bold text-[26px] sm:text-[28px] leading-[1.24] text-[#FFF8EA]">
+                  {campaign.title}
+                </h1>
+
+                {/* Gold Flap Arc + Embossed 福 Medallion */}
+                <div className="relative w-full my-5 flex items-center justify-center">
+                  <svg
+                    viewBox="0 0 320 34"
+                    className="w-full h-[34px] overflow-visible"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 4 4 Q 160 36 316 4"
+                      fill="none"
+                      stroke="rgba(244, 212, 140, 0.55)"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+
+                  <div
+                    className="absolute w-[58px] h-[58px] rounded-full flex items-center justify-center select-none"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 32% 28%, #FFF0B8 0%, #E7B960 55%, #B7832C 100%)",
+                      color: "#6E0B14",
+                      border: "2px solid #FFF6D6",
+                      boxShadow:
+                        "0 10px 22px rgba(0, 0, 0, 0.38), inset 0 0 0 3px rgba(110, 11, 20, 0.16)",
+                    }}
+                  >
+                    <span lang="zh" className="text-[28px] font-bold leading-none">
+                      福
+                    </span>
+                  </div>
+                </div>
+
+                {/* Host Message from Thắng */}
+                <p className="m-0 mt-3 text-[14.5px] leading-[1.72] text-[#FCEFD9]/95 max-w-[310px]">
+                  “{campaign.hostMessage}”
+                </p>
+                <span className="mt-1.5 font-hand text-[21px] text-[#F5D693]">
+                  — Như Thắng
+                </span>
+              </div>
+
+              {/* Interactive Area: Countdown / Status / Draw Inputs */}
+              <div className="w-full mt-6">
+                {isWaitingForStart && startsAtMs ? (
+                  <div
+                    className="rounded-[14px] p-4 text-center flex flex-col gap-1"
+                    style={{
+                      background: "rgba(32, 3, 7, 0.36)",
+                      border: "1px solid rgba(244, 212, 140, 0.28)",
+                    }}
+                  >
+                    <span className="text-[12px] text-[#F4D48C]">
+                      Chờ tới giờ khai xuân mở bao
+                    </span>
+                    <div className="font-mono-code font-bold text-[28px] tracking-wider text-[#FFF9EB]">
+                      {formatCountdown(startsAtMs - nowMs)}
+                    </div>
+                    <span className="text-[11.5px] text-[#EED9B9]/80">
+                      Mở lúc {formatDateTime(campaign.startsAt!)}
+                    </span>
+                  </div>
+                ) : isExpired ? (
+                  <div
+                    className="rounded-[14px] p-4 text-center"
+                    style={{
+                      background: "rgba(32, 3, 7, 0.36)",
+                      border: "1px solid rgba(244, 212, 140, 0.28)",
+                    }}
+                  >
+                    <div className="font-semibold text-[15px] text-[#F4D48C]">
+                      Đợt lì xì này đã khép lại
+                    </div>
+                    <p className="m-0 mt-1 text-[13px] text-[#EED9B9]/85">
+                      Chúc cậu một năm mới bình an và vạn sự hanh thông.
+                    </p>
+                  </div>
+                ) : campaign.status === "paused" ? (
+                  <div
+                    className="rounded-[14px] p-4 text-center"
+                    style={{
+                      background: "rgba(32, 3, 7, 0.36)",
+                      border: "1px solid rgba(244, 212, 140, 0.28)",
+                    }}
+                  >
+                    <div className="font-semibold text-[15px] text-[#F4D48C]">
+                      Phong bao đang tạm khóa niêm phong
+                    </div>
+                    <p className="m-0 mt-1 text-[13px] text-[#EED9B9]/85">
+                      Chờ Như Thắng mở phát lộc rồi quay lại nha!
+                    </p>
+                  </div>
+                ) : campaign.remainingCount <= 0 || campaign.status === "closed" ? (
+                  <div
+                    className="rounded-[14px] p-4 text-center"
+                    style={{
+                      background: "rgba(32, 3, 7, 0.36)",
+                      border: "1px solid rgba(244, 212, 140, 0.28)",
+                    }}
+                  >
+                    <div className="font-semibold text-[15.5px] text-[#F4D48C]">
+                      Đã trao hết {campaign.totalSlots} phong bao đầu xuân
+                    </div>
+                    <p className="m-0 mt-1 text-[13px] text-[#EED9B9]/85">
+                      Chúc cậu năm mới thật nhiều niềm vui và may mắn!
+                    </p>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleOpenEnvelope}
+                    className="flex flex-col gap-3 text-left"
+                  >
                     <div className="flex flex-col gap-1">
-                      <label className="text-[13px] font-semibold text-[#3B2822]">
-                        {selectedBankInfo?.isWallet
-                          ? "Số điện thoại ví MoMo *"
-                          : "Số tài khoản *"}
+                      <label className="text-[12px] font-medium text-[#F5D89A] pl-1">
+                        Tên hoặc biệt danh của cậu
                       </label>
                       <input
                         type="text"
-                        value={bankAccount}
-                        onChange={(e) => setBankAccount(e.target.value)}
-                        placeholder={
-                          selectedBankInfo?.isWallet
-                            ? "VD: 0912345678"
-                            : "Nhập chính xác số tài khoản"
-                        }
+                        value={recipientName}
+                        onChange={(e) => setRecipientName(e.target.value)}
+                        placeholder="Nhập tên để ghi lên thiệp lộc..."
+                        maxLength={50}
                         required
-                        className="h-[42px] px-3.5 rounded-[10px] text-[14px] font-mono-code bg-white text-[#241614] border border-[#DEC9A8]"
+                        className="h-[44px] px-3.5 rounded-[11px] text-[14.5px] text-[#FFF9EC] placeholder:text-[#E7C89E]/50 outline-none transition-colors"
+                        style={{
+                          background: "rgba(34, 4, 8, 0.42)",
+                          border: "1px solid rgba(244, 212, 140, 0.38)",
+                        }}
                       />
                     </div>
 
-                    <div className="sm:col-span-2 flex flex-col gap-1">
-                      <label className="text-[13px] font-semibold text-[#3B2822]">
-                        Tên chủ tài khoản (in hoa không dấu, giúp Thắng đối chiếu)
-                      </label>
-                      <input
-                        type="text"
-                        value={accountHolder}
-                        onChange={(e) => setAccountHolder(e.target.value)}
-                        placeholder="VD: NGUYEN VAN A"
-                        className="h-[42px] px-3.5 rounded-[10px] text-[14px] font-mono-code uppercase bg-white text-[#241614] border border-[#DEC9A8]"
-                      />
+                    {campaign.requiresPin && (
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[12px] font-medium text-[#F5D89A] pl-1">
+                          Mã mở phong bao
+                          {campaign.pinHint ? ` (${campaign.pinHint})` : ""}
+                        </label>
+                        <input
+                          type="text"
+                          value={pin}
+                          onChange={(e) => setPin(e.target.value)}
+                          placeholder="Nhập mật khẩu chủ xị gửi..."
+                          required
+                          className="h-[44px] px-3.5 rounded-[11px] text-[14.5px] text-[#FFF9EC] placeholder:text-[#E7C89E]/50 outline-none"
+                          style={{
+                            background: "rgba(34, 4, 8, 0.42)",
+                            border: "1px solid rgba(244, 212, 140, 0.38)",
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    {drawError && (
+                      <div
+                        className="rounded-[10px] px-3 py-2 text-[12.5px] font-medium text-center"
+                        style={{
+                          background: "rgba(255, 248, 234, 0.94)",
+                          color: "#8E111D",
+                        }}
+                      >
+                        {drawError}
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={drawing}
+                      className="mt-1.5 h-[48px] rounded-[12px] font-display font-bold text-[15.5px] cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60"
+                      style={{
+                        background:
+                          "linear-gradient(135deg, #F9E2A2 0%, #D7A247 100%)",
+                        color: "#43070D",
+                        border: "1px solid #FFF4D2",
+                        boxShadow: "0 10px 24px -6px rgba(0, 0, 0, 0.45)",
+                      }}
+                    >
+                      {drawing ? "Đang mở niêm phong..." : "Mở phong bao nhận lộc"}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== BẢNG LỘC ĐẦU NĂM (MATCHED LACQUER PANEL) ==================== */}
+        <section
+          className="w-full rounded-[18px] px-5 py-5 flex flex-col gap-3.5"
+          style={{
+            background: "rgba(46, 7, 13, 0.62)",
+            border: "1px solid rgba(235, 199, 128, 0.22)",
+            backdropFilter: "blur(10px)",
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="font-mono-code text-[11px] font-semibold uppercase tracking-[0.16em] text-[#EBC882]">
+              Bảng lộc đầu năm ({leaderboard.length}/{campaign.totalSlots})
+            </span>
+          </div>
+
+          {leaderboard.length === 0 ? (
+            <div className="py-4 text-center text-[13.5px] text-[#DEC7AC]/75">
+              Chưa có ai mở hàng — cậu bóc phong bao đầu tiên lấy hên nha!
+            </div>
+          ) : (
+            <div className="flex flex-col divide-y divide-[#F4D48C]/12">
+              {leaderboard.map((item) => (
+                <div
+                  key={item.id}
+                  className="py-3 flex items-start justify-between gap-3"
+                >
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <span
+                      lang="zh"
+                      className="w-8 h-8 rounded-[7px] shrink-0 flex items-center justify-center font-bold text-[15px] mt-0.5"
+                      style={{
+                        background: "rgba(200, 29, 43, 0.65)",
+                        color: "#F9E2A2",
+                        border: "1px solid rgba(244, 212, 140, 0.35)",
+                      }}
+                    >
+                      {item.seal}
+                    </span>
+
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-semibold text-[14px] text-[#FFF7E8]">
+                          {item.recipientName}
+                        </span>
+                        {item.isTopWinner && (
+                          <span
+                            className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full"
+                            style={{
+                              background: "rgba(245, 211, 134, 0.18)",
+                              color: "#F9E2A2",
+                              border: "1px solid rgba(245, 211, 134, 0.4)",
+                            }}
+                          >
+                            <svg
+                              width="10"
+                              height="10"
+                              viewBox="0 0 16 16"
+                              fill="currentColor"
+                            >
+                              <path d="M1.5 12.5L0.5 4.5L5 8L8 2.5L11 8L15.5 4.5L14.5 12.5H1.5Z" />
+                            </svg>
+                            Vua Lì Xì
+                          </span>
+                        )}
+                      </div>
+
+                      {item.wishMessage ? (
+                        <p className="m-0 text-[12.5px] leading-relaxed text-[#EAD8C0]">
+                          “{item.wishMessage}”
+                        </p>
+                      ) : null}
+
+                      <span className="font-mono-code text-[10.5px] text-[#C8AE92]/75">
+                        {formatDateTime(item.createdAt)}
+                      </span>
                     </div>
+                  </div>
+
+                  <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
+                    {campaign.showLeaderboardAmounts &&
+                    item.amount !== undefined ? (
+                      <span className="font-mono-code font-bold text-[14px] text-[#F7DF9C]">
+                        {item.amount > 0 ? formatVnd(item.amount) : "Lộc Bình An"}
+                      </span>
+                    ) : (
+                      <span className="font-mono-code text-[11.5px] text-[#EBC882]">
+                        Đã nhận lộc
+                      </span>
+                    )}
+
+                    {item.paid && (
+                      <span className="text-[10.5px] text-[#6EE7B7]">
+                        ✓ Đã chuyển
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* ==================== FOCUSED BANK & WISH MODAL SHEET ==================== */}
+      {sheetOpen && myClaim && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSheetOpen(false)}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-[420px] rounded-[20px] p-6 flex flex-col gap-4 shadow-2xl animate-fade-in"
+            style={{
+              background: "#FFFDF7",
+              color: "#2A1815",
+              border: "1.5px solid #DFC28B",
+            }}
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="font-mono-code text-[10.5px] uppercase tracking-[0.16em] text-[#B81826] font-semibold">
+                  {sheetMode === "bank"
+                    ? `Nhận lộc ${formatVnd(myClaim.amount)}`
+                    : "Lời chúc đầu xuân"}
+                </span>
+                <h3 className="m-0 mt-0.5 font-display font-bold text-[19px] text-[#2A1815]">
+                  {sheetMode === "bank"
+                    ? "Tài khoản nhận chuyển khoản"
+                    : "Nhắn gửi lời chúc tới Như Thắng"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSheetOpen(false)}
+                aria-label="Đóng"
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[18px] cursor-pointer text-[#7A5C4F] hover:bg-[#F3E9D6]"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveBankAndWish} className="flex flex-col gap-3.5">
+              {sheetMode === "bank" && myClaim.amount > 0 && !myClaim.paid && (
+                <>
+                  <p className="m-0 text-[12px] leading-relaxed text-[#7A5C4F]">
+                    Thông tin này chỉ hiển thị riêng cho Như Thắng để quét mã VietQR, tuyệt đối không công khai trên bảng lộc.
+                  </p>
+
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[12.5px] font-semibold text-[#3F2A24]">
+                      Ngân hàng / Ví điện tử
+                    </label>
+                    <select
+                      value={bankCode}
+                      onChange={(e) => setBankCode(e.target.value)}
+                      className="h-[42px] px-3 rounded-[10px] text-[14px] bg-white text-[#2A1815] border border-[#D8C29D] outline-none"
+                    >
+                      {VIETQR_BANKS.map((b) => (
+                        <option key={b.code} value={b.code}>
+                          {b.shortName} — {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[12.5px] font-semibold text-[#3F2A24]">
+                      {selectedBankInfo?.isWallet
+                        ? "Số điện thoại ví MoMo"
+                        : "Số tài khoản"}
+                    </label>
+                    <input
+                      type="text"
+                      value={bankAccount}
+                      onChange={(e) => setBankAccount(e.target.value)}
+                      placeholder={
+                        selectedBankInfo?.isWallet
+                          ? "VD: 0912345678"
+                          : "Nhập chính xác số tài khoản"
+                      }
+                      required
+                      className="h-[42px] px-3.5 rounded-[10px] text-[14px] font-mono-code bg-white text-[#2A1815] border border-[#D8C29D] outline-none"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[12.5px] font-semibold text-[#3F2A24]">
+                      Chủ tài khoản (in hoa không dấu)
+                    </label>
+                    <input
+                      type="text"
+                      value={accountHolder}
+                      onChange={(e) => setAccountHolder(e.target.value)}
+                      placeholder="VD: NGUYEN VAN A"
+                      className="h-[42px] px-3.5 rounded-[10px] text-[14px] font-mono-code uppercase bg-white text-[#2A1815] border border-[#D8C29D] outline-none"
+                    />
                   </div>
                 </>
               )}
 
               <div className="flex flex-col gap-1">
-                <label className="text-[13px] font-semibold text-[#3B2822]">
-                  Nhắn một lời chúc đầu năm gửi lại cho Thắng ✿
+                <label className="text-[12.5px] font-semibold text-[#3F2A24]">
+                  Lời chúc đầu năm gửi Thắng (tuỳ chọn)
                 </label>
                 <textarea
                   rows={2}
                   value={wishMessage}
                   onChange={(e) => setWishMessage(e.target.value)}
-                  placeholder="Viết vài chữ chúc Tết đầu xuân..."
-                  className="p-3 rounded-[10px] text-[14px] bg-white text-[#241614] border border-[#DEC9A8] resize-y"
+                  placeholder="Chúc Thắng năm mới..."
+                  className="p-3 rounded-[10px] text-[14px] bg-white text-[#2A1815] border border-[#D8C29D] resize-y outline-none"
                 />
               </div>
 
               {bankFeedback && (
                 <div
-                  className="text-[13px] font-semibold px-3 py-2 rounded-[8px]"
+                  className="text-[12.5px] font-semibold px-3 py-2 rounded-[8px]"
                   style={
                     bankFeedback.type === "ok"
                       ? { background: "#DCFCE7", color: "#166534" }
@@ -546,323 +1060,34 @@ export function LixiClaimClient({
                 </div>
               )}
 
-              <div className="flex justify-end">
+              <div className="flex items-center justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setSheetOpen(false)}
+                  className="h-[42px] px-4 rounded-[10px] text-[13.5px] font-semibold cursor-pointer"
+                  style={{
+                    background: "#F4ECE0",
+                    color: "#4A352C",
+                  }}
+                >
+                  Đóng
+                </button>
                 <button
                   type="submit"
                   disabled={savingBank}
-                  className="min-h-[42px] px-5 rounded-[10px] text-[14px] font-semibold cursor-pointer disabled:opacity-60"
+                  className="h-[42px] px-5 rounded-[10px] text-[13.5px] font-semibold cursor-pointer disabled:opacity-60"
                   style={{
-                    background: "#C81E32",
+                    background: "#B81826",
                     color: "#FFFDF7",
                   }}
                 >
-                  {savingBank
-                    ? "Đang gửi..."
-                    : myClaim.amount > 0 && !myClaim.paid && editingBank
-                      ? "Gửi STK nhận lộc & lời chúc 🧧"
-                      : "Cập nhật lời chúc Tết ✿"}
+                  {savingBank ? "Đang lưu..." : "Gửi thông tin"}
                 </button>
               </div>
             </form>
           </div>
         </div>
-      ) : (
-        /* STAGE B: Sealed Red Envelope Waiting to Be Unsealed */
-        <div
-          className="relative max-w-[490px] mx-auto w-full rounded-[24px] overflow-hidden shadow-2xl"
-          style={{
-            background: "linear-gradient(160deg, #D91E36 0%, #9E1324 100%)",
-            color: "#FFFDF7",
-            border: "2px solid #FBBF24",
-            boxShadow: "0 22px 48px -14px rgba(158, 19, 36, 0.52)",
-          }}
-        >
-          {/* Decorative Curved Envelope Top Flap */}
-          <div
-            className="relative pt-7 pb-10 px-7 text-center"
-            style={{
-              background: "linear-gradient(180deg, #B81428 0%, #A31223 100%)",
-              borderBottom: "2px solid rgba(253, 230, 138, 0.55)",
-              borderRadius: "0 0 50% 50% / 0 0 28px 28px",
-            }}
-          >
-            <div className="font-mono-code text-[11px] uppercase tracking-[0.16em] text-[#FDE68A]/90">
-              Thiệp Lộc Đầu Xuân · nhuthang.me
-            </div>
-
-            <p className="m-0 mt-3 text-[16px] leading-[1.7] text-[#FFFBEB]">
-              “{campaign.hostMessage}”
-            </p>
-
-            <div className="mt-2 font-hand text-[22px] text-[#FDE68A]">
-              — Như Thắng
-            </div>
-
-            {/* Gold Wax Seal Button Medallion on the Flap */}
-            <div
-              className="absolute left-1/2 -bottom-7 -translate-x-1/2 w-14 h-14 rounded-full flex items-center justify-center shadow-lg select-none"
-              style={{
-                background: "radial-gradient(circle at 30% 30%, #FDE047, #D97706)",
-                color: "#7F1D1D",
-                border: "2.5px solid #FFFBEB",
-              }}
-            >
-              <span lang="zh" className="text-[26px] font-bold leading-none">
-                福
-              </span>
-            </div>
-          </div>
-
-          {/* Envelope Lower Body */}
-          <div className="pt-11 pb-7 px-6 sm:px-8 flex flex-col gap-4">
-            {/* Remaining Envelopes Progress Bar */}
-            <div className="flex flex-col gap-1.5">
-              <div className="flex justify-between text-[12px] text-[#FDE68A]">
-                <span>Tiến độ bóc lộc</span>
-                <span className="font-mono-code font-semibold">
-                  Đã bóc {campaign.claimedCount}/{campaign.totalSlots} bao
-                </span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-black/25 overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{
-                    width: `${progressPct}%`,
-                    background: "linear-gradient(90deg, #FDE047, #F59E0B)",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Status Checks: Waiting Countdown / Paused / Expired / Sold Out / Active Form */}
-            {isWaitingForStart && startsAtMs ? (
-              <div className="rounded-[14px] p-5 text-center bg-black/20 border border-[#FDE68A]/30 flex flex-col gap-1.5">
-                <span className="text-[13px] text-[#FDE68A]">
-                  ⏳ Chưa tới giờ khai xuân mở bao
-                </span>
-                <div className="font-mono-code font-bold text-[30px] tracking-wider text-white">
-                  {formatCountdown(startsAtMs - nowMs)}
-                </div>
-                <span className="text-[12px] text-[#FFFBEB]/80">
-                  Mở lúc {formatDateTime(campaign.startsAt!)}
-                </span>
-              </div>
-            ) : isExpired ? (
-              <div className="rounded-[14px] p-5 text-center bg-black/20 border border-[#FDE68A]/30">
-                <div className="font-semibold text-[16px] text-[#FDE68A]">
-                  Đợt lì xì này đã khép lại rồi
-                </div>
-                <p className="m-0 mt-1 text-[13px] text-[#FFFBEB]/85">
-                  Hẹn cậu dịp khai xuân tiếp theo nha!
-                </p>
-              </div>
-            ) : campaign.status === "paused" ? (
-              <div className="rounded-[14px] p-5 text-center bg-black/20 border border-[#FDE68A]/30">
-                <div className="font-semibold text-[16px] text-[#FDE68A]">
-                  ⏸ Chủ xị đang tạm dừng phát bao
-                </div>
-                <p className="m-0 mt-1 text-[13px] text-[#FFFBEB]/85">
-                  Chờ Như Thắng mở lại rồi vào bóc lộc nha!
-                </p>
-              </div>
-            ) : campaign.remainingCount <= 0 || campaign.status === "closed" ? (
-              <div className="rounded-[14px] p-5 text-center bg-black/20 border border-[#FDE68A]/30">
-                <div className="font-semibold text-[17px] text-[#FDE68A]">
-                  Đã hết sạch {campaign.totalSlots} phong bao mất rồi!
-                </div>
-                <p className="m-0 mt-1 text-[13px] text-[#FFFBEB]/85">
-                  Chúc cậu năm mới thật nhiều niềm vui và vạn sự bình an nha ✿
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleOpenEnvelope} className="flex flex-col gap-3.5 pt-1">
-                <div className="flex flex-col gap-1">
-                  <label className="text-[13px] font-semibold text-[#FEF08A]">
-                    Tên hoặc nickname của cậu
-                  </label>
-                  <input
-                    type="text"
-                    value={recipientName}
-                    onChange={(e) => setRecipientName(e.target.value)}
-                    placeholder="VD: Minh Anh, Hoàng..."
-                    maxLength={50}
-                    required
-                    className="h-[44px] px-3.5 rounded-[11px] text-[15px] bg-[#FFFDF7] text-[#241614] border border-[#FDE68A] outline-none"
-                  />
-                </div>
-
-                {campaign.requiresPin && (
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[13px] font-semibold text-[#FEF08A]">
-                      Mã mở bao lì xì 🔒
-                    </label>
-                    {campaign.pinHint ? (
-                      <span className="text-[12px] text-[#FFFBEB]/90">
-                        💡 Gợi ý: {campaign.pinHint}
-                      </span>
-                    ) : null}
-                    <input
-                      type="text"
-                      value={pin}
-                      onChange={(e) => setPin(e.target.value)}
-                      placeholder="Nhập mật khẩu hoặc đáp án..."
-                      required
-                      className="h-[44px] px-3.5 rounded-[11px] text-[15px] bg-[#FFFDF7] text-[#241614] border border-[#FDE68A] outline-none"
-                    />
-                  </div>
-                )}
-
-                {drawError && (
-                  <div className="rounded-[10px] px-3.5 py-2.5 text-[13px] font-semibold bg-[#FFFBEB] text-[#991B1B]">
-                    {drawError}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={drawing}
-                  className="mt-1 min-h-[48px] rounded-[12px] font-display font-bold text-[16px] cursor-pointer transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-60 shadow-lg"
-                  style={{
-                    background: "linear-gradient(135deg, #FDE047 0%, #F59E0B 100%)",
-                    color: "#7F1D1D",
-                    border: "1.5px solid #FFFBEB",
-                  }}
-                >
-                  {drawing ? "Đang mở niêm phong..." : "Bóc phong bao nhận lộc 🧧"}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
       )}
-
-      {/* Bảng Lộc Đầu Năm (Public Leaderboard — zero bank info exposed) */}
-      <section
-        className="rounded-[18px] p-6 flex flex-col gap-4"
-        style={{
-          background: "var(--surf)",
-          border: "1px solid var(--line)",
-        }}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span
-              className="font-mono-code text-[11px] font-semibold uppercase tracking-wider"
-              style={{ color: "var(--acc)" }}
-            >
-              BẢNG LỘC ĐẦU NĂM
-            </span>
-            <h2 className="m-0 font-display font-bold text-[21px]">
-              Những người đã mở hàng ({leaderboard.length}/{campaign.totalSlots})
-            </h2>
-          </div>
-        </div>
-
-        {leaderboard.length === 0 ? (
-          <div
-            className="py-6 text-center text-[14px]"
-            style={{ color: "var(--mut)" }}
-          >
-            Chưa có ai bóc phong bao nào — cậu mở hàng lấy hên đầu năm đi! 🧧
-          </div>
-        ) : (
-          <div className="flex flex-col divide-y" style={{ borderColor: "var(--line)" }}>
-            {leaderboard.map((item) => (
-              <div
-                key={item.id}
-                className="py-3.5 flex items-start justify-between gap-3"
-                style={{ borderColor: "var(--line)" }}
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <span
-                    lang="zh"
-                    className="w-9 h-9 rounded-[9px] shrink-0 flex items-center justify-center font-bold text-[17px]"
-                    style={{
-                      background: "#FCEAE6",
-                      color: "#C81E32",
-                      border: "1px solid #F5C2C7",
-                    }}
-                  >
-                    {item.seal}
-                  </span>
-
-                  <div className="flex flex-col gap-0.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <b className="text-[15px]">{item.recipientName}</b>
-                      {item.isTopWinner && (
-                        <span
-                          className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
-                          style={{
-                            background: "#FEF3C7",
-                            color: "#92400E",
-                            border: "1px solid #FDE68A",
-                          }}
-                        >
-                          👑 Vua Lì Xì
-                        </span>
-                      )}
-                      {item.tierLabel && (
-                        <span
-                          className="text-[11px] px-2 py-0.5 rounded-full"
-                          style={{
-                            background: "var(--soft)",
-                            color: "var(--ink)",
-                          }}
-                        >
-                          {item.tierLabel}
-                        </span>
-                      )}
-                    </div>
-
-                    {item.wishMessage ? (
-                      <p
-                        className="m-0 text-[13.5px] leading-relaxed"
-                        style={{ color: "var(--ink)" }}
-                      >
-                        “{item.wishMessage}”
-                      </p>
-                    ) : null}
-
-                    <span
-                      className="font-mono-code text-[11px]"
-                      style={{ color: "var(--mut)" }}
-                    >
-                      {formatDateTime(item.createdAt)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="text-right shrink-0 flex flex-col items-end gap-0.5">
-                  {campaign.showLeaderboardAmounts && item.amount !== undefined ? (
-                    <span
-                      className="font-mono-code font-bold text-[15px]"
-                      style={{ color: "#C81E32" }}
-                    >
-                      {item.amount > 0 ? formatVnd(item.amount) : "Lộc Bình An"}
-                    </span>
-                  ) : (
-                    <span
-                      className="font-mono-code text-[12px] font-semibold"
-                      style={{ color: "#C81E32" }}
-                    >
-                      🧧 Đã nhận lộc
-                    </span>
-                  )}
-
-                  {item.paid && (
-                    <span
-                      className="text-[11px] font-semibold"
-                      style={{ color: "var(--ok)" }}
-                    >
-                      ✓ Đã trao lộc
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
     </div>
   );
 }

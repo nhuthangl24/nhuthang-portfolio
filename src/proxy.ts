@@ -23,9 +23,19 @@ export function proxy(request: NextRequest) {
   }
 
   const host = (request.headers.get("host") || "").toLowerCase().split(":")[0];
+  const isLixiSubdomain = host.startsWith("lixi.");
   const isMeSubdomain = host.startsWith("me.");
   const isProductionMain =
     host === "nhuthangluu.id.vn" || host === "www.nhuthangluu.id.vn";
+
+  if (isLixiSubdomain) {
+    if (!pathname.startsWith("/lixi")) {
+      const rewriteUrl = request.nextUrl.clone();
+      rewriteUrl.pathname = pathname === "/" ? "/lixi" : `/lixi${pathname}`;
+      return NextResponse.rewrite(rewriteUrl);
+    }
+    return NextResponse.next();
+  }
 
   if (isMeSubdomain) {
     const requestHeaders = new Headers(request.headers);
