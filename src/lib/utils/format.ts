@@ -1,33 +1,54 @@
-import { format, parseISO } from "date-fns";
+const VN_TZ = "Asia/Ho_Chi_Minh";
+
+function getVnDateParts(date?: Date | string | null): {
+  day: string;
+  month: string;
+  year: string;
+} | null {
+  const d =
+    date instanceof Date
+      ? date
+      : typeof date === "string" && date.trim()
+        ? new Date(date)
+        : null;
+  if (!d || Number.isNaN(d.getTime())) return null;
+
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: VN_TZ,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).formatToParts(d);
+
+  const day = parts.find((p) => p.type === "day")?.value || "";
+  const month = parts.find((p) => p.type === "month")?.value || "";
+  const year = parts.find((p) => p.type === "year")?.value || "";
+  if (!day || !month || !year) return null;
+  return { day, month, year };
+}
 
 export function formatShortDate(dateStr?: string | null): string {
   if (!dateStr) return "";
-  try {
-    const d = parseISO(dateStr);
-    return format(d, "dd/MM");
-  } catch {
-    return dateStr.slice(0, 10);
-  }
+  const p = getVnDateParts(dateStr);
+  if (!p) return dateStr.slice(0, 10);
+  return `${p.day}/${p.month}`;
 }
 
 export function formatFullDate(dateStr?: string | null): string {
   if (!dateStr) return "";
-  try {
-    const d = parseISO(dateStr);
-    return format(d, "dd/MM/yyyy");
-  } catch {
-    return dateStr.slice(0, 10);
-  }
+  const p = getVnDateParts(dateStr);
+  if (!p) return dateStr.slice(0, 10);
+  return `${p.day}/${p.month}/${p.year}`;
 }
 
 export function formatInputDate(dateStr?: string | null): string {
-  if (!dateStr) return new Date().toISOString().slice(0, 10);
-  try {
-    const d = parseISO(dateStr);
-    return format(d, "yyyy-MM-dd");
-  } catch {
-    return new Date().toISOString().slice(0, 10);
-  }
+  const p = getVnDateParts(dateStr || new Date());
+  if (!p) return new Date().toISOString().slice(0, 10);
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+export function getVietnamYear(): string {
+  return getVnDateParts(new Date())?.year || String(new Date().getFullYear());
 }
 
 export function slugifyVi(input: string): string {

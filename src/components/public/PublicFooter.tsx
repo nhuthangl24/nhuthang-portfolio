@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { SiteSettings } from "@/types/portfolio";
+import { getVietnamYear } from "@/lib/utils/format";
 
 export function PublicFooter({
   settings,
@@ -113,7 +114,9 @@ export function PublicFooter({
           className="flex flex-wrap gap-3 justify-between pt-5 text-[13px]"
           style={{ borderTop: "1px solid var(--line)", color: "var(--mut)" }}
         >
-          <span>© 2026 {settings.displayName}</span>
+          <span>
+            © {getVietnamYear()} {settings.displayName}
+          </span>
           <Link href="/admin/login" style={{ color: "var(--mut)" }}>
             {isMeZone ? "Đăng nhập" : "Admin"}
           </Link>
