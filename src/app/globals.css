@@ -60,16 +60,28 @@ html.dark [data-tet="me"] {
 
 html[data-tet="main"],
 [data-tet="main"] {
+  --bg: #FCF8F0;
+  --surf: #FFFEFA;
+  --line: #EADCC8;
+  --ink: #1E1513;
+  --mut: #65534B;
   --acc: #B91C2E;
   --on: #FFFFFF;
-  --soft: #FCEEEF;
+  --soft: #FCEAE6;
+  --pen-red: #C81E32;
 }
 
 html.dark[data-tet="main"],
 html.dark [data-tet="main"] {
+  --bg: #110D0C;
+  --surf: #191311;
+  --line: #302420;
+  --ink: #F4ECE6;
+  --mut: #B5A29A;
   --acc: #FBBF24;
   --on: #14100C;
   --soft: #241B17;
+  --pen-red: #FF6B7A;
 }
 
 @keyframes tetPetalFall {

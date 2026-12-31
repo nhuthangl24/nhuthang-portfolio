@@ -9,6 +9,7 @@ const ADMIN_NAV = [
   { href: "/admin", label: "Tổng quan" },
   { href: "/admin/posts", label: "Bài viết" },
   { href: "/admin/thoughts", label: "Tâm sự" },
+  { href: "/admin/lixi", label: "Lì xì Tết 🧧" },
   { href: "/admin/projects", label: "Lab" },
   { href: "/admin/cv", label: "CV" },
   { href: "/admin/music", label: "Âm nhạc" },

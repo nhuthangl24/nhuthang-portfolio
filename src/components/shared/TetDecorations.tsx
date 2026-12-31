@@ -55,6 +55,51 @@ const TET_WISHES: readonly TetWish[] = [
   },
 ];
 
+const TET_WISHES_EN: readonly TetWish[] = [
+  {
+    seal: "福",
+    sealReading: "Good Fortune",
+    title: "100% Uptime Joy · 0% Packet Loss Peace",
+    message:
+      "May every meaningful connection in your year stay rock-solid, every link stay green, and every goal converge faster than OSPF.",
+  },
+  {
+    seal: "安",
+    sealReading: "Serenity",
+    title: "A Calm & Steady Year Ahead",
+    message:
+      "Wishing you quiet mornings, clear thoughts through busy shifts, and gentle days whether the forecast brings sunshine or rain.",
+  },
+  {
+    seal: "胜",
+    sealReading: "Victory",
+    title: "Step by Step Toward Your Milestones",
+    message:
+      "May you have the patience to master new skills, ace every certification you aim for, and outgrow yesterday's doubts.",
+  },
+  {
+    seal: "禄",
+    sealReading: "Prosperity",
+    title: "Meaningful Work & Rewarding Growth",
+    message:
+      "Here's to doing work you genuinely enjoy, collaborating with kind teammates, smooth deployments, and abundant prosperity.",
+  },
+  {
+    seal: "春",
+    sealReading: "Renewal",
+    title: "Fresh Starts in Full Bloom",
+    message:
+      "May the New Year bring inspiring encounters, memorable stories, and warm places you can always call home.",
+  },
+  {
+    seal: "喜",
+    sealReading: "Gladness",
+    title: "Lighter Worries, Brighter Days",
+    message:
+      "Leave unfinished worries gently in the old year—no need to rush perfection, just getting 1% better each day is already worth celebrating.",
+  },
+];
+
 const PETALS = [
   { left: "6%", delay: "0s", dur: "17s", drift: "38px", spin: "280deg", kind: "peach", size: 15 },
   { left: "16%", delay: "4.5s", dur: "20s", drift: "-32px", spin: "-240deg", kind: "mai", size: 13 },
@@ -207,15 +252,18 @@ export function TetAmbientLayer({
     return () => window.removeEventListener("keydown", onKey);
   }, [openEnvelope]);
 
-  if (activeZone !== "me") {
+  if (activeZone === "off") {
     return null;
   }
 
+  const isEnglish = activeZone === "main";
+  const wishPool = isEnglish ? TET_WISHES_EN : TET_WISHES;
+
   const pickRandomWish = (excludeCurrent = false) => {
-    if (TET_WISHES.length <= 1) return 0;
-    let next = Math.floor(Math.random() * TET_WISHES.length);
+    if (wishPool.length <= 1) return 0;
+    let next = Math.floor(Math.random() * wishPool.length);
     if (excludeCurrent && next === wishIdx) {
-      next = (next + 1) % TET_WISHES.length;
+      next = (next + 1) % wishPool.length;
     }
     return next;
   };
@@ -225,7 +273,7 @@ export function TetAmbientLayer({
     setOpenEnvelope(true);
   };
 
-  const currentWish = TET_WISHES[wishIdx];
+  const currentWish = wishPool[wishIdx % wishPool.length];
 
   return (
     <>
@@ -276,15 +324,15 @@ export function TetAmbientLayer({
               </svg>
             </span>
             <span className="font-hand text-[19px] leading-none tracking-wide text-[#FFFBEB]">
-              Rút lộc đầu năm
+              {isEnglish ? "New Year Fortune" : "Rút lộc đầu năm"}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => setDismissedBtn(true)}
-            aria-label="Ẩn bao lì xì"
-            title="Ẩn bao lì xì"
+            aria-label={isEnglish ? "Hide red envelope" : "Ẩn bao lì xì"}
+            title={isEnglish ? "Hide red envelope" : "Ẩn bao lì xì"}
             className="w-6 h-6 rounded-full flex items-center justify-center text-xs cursor-pointer opacity-70 hover:opacity-100"
             style={{
               background: "var(--surf)",
@@ -325,7 +373,9 @@ export function TetAmbientLayer({
                 }}
               >
                 <span className="font-mono-code text-[11px] uppercase tracking-[0.14em] text-[#FDE68A]/90">
-                  Lộc Xuân Đầu Năm · nhuthang.me
+                  {isEnglish
+                    ? "New Year Blessing · nhuthang."
+                    : "Lộc Xuân Đầu Năm · nhuthang.me"}
                 </span>
                 <h3 className="m-0 mt-1.5 font-display font-bold text-[22px] text-[#FFFDF7]">
                   {currentWish.title}
@@ -352,7 +402,9 @@ export function TetAmbientLayer({
                   className="font-mono-code text-[11px] px-2.5 py-0.5 rounded-full font-semibold"
                   style={{ background: "#FCEAE6", color: "#B91C2E" }}
                 >
-                  Ấn triện: {currentWish.sealReading}
+                  {isEnglish
+                    ? `Seal: ${currentWish.sealReading}`
+                    : `Ấn triện: ${currentWish.sealReading}`}
                 </span>
 
                 <p className="m-0 text-[16px] leading-[1.78] text-[#3B2822]">
@@ -360,7 +412,9 @@ export function TetAmbientLayer({
                 </p>
 
                 <span className="font-hand text-[22px] text-[#C81E32] -rotate-2 select-none">
-                  — Chúc mừng năm mới, Thắng ✿
+                  {isEnglish
+                    ? "— Happy New Year, Nhu Thang ✿"
+                    : "— Chúc mừng năm mới, Thắng ✿"}
                 </span>
 
                 <div className="w-full pt-2 flex items-center justify-center gap-2.5">
@@ -373,7 +427,7 @@ export function TetAmbientLayer({
                       color: "#FFFDF7",
                     }}
                   >
-                    Rút quẻ khác ↻
+                    {isEnglish ? "Draw another ↻" : "Rút quẻ khác ↻"}
                   </button>
                   <button
                     type="button"
@@ -384,7 +438,7 @@ export function TetAmbientLayer({
                       color: "#3B2822",
                     }}
                   >
-                    Cất lộc
+                    {isEnglish ? "Keep blessing" : "Cất lộc"}
                   </button>
                 </div>
               </div>

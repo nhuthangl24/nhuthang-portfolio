@@ -3,6 +3,7 @@ import {
   getCvData,
   getPublishedBlogPosts,
   getPublishedProjects,
+  getSiteSettings,
 } from "@/services/firestore";
 import { formatShortDate } from "@/lib/utils/format";
 import { LabTopologySvg } from "@/components/public/LabTopologySvg";
@@ -10,15 +11,18 @@ import { Reveal } from "@/components/shared/Reveal";
 import { HeroHeadline } from "@/components/shared/HeroHeadline";
 import { HandwritingUnderline } from "@/components/shared/HandwritingGreeting";
 import { BoilingDoodle, InkArrowNote } from "@/components/shared/HandwrittenDoodle";
+import { TetSpringBranchSeal } from "@/components/shared/TetDecorations";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [cvData, labs, posts] = await Promise.all([
+  const [cvData, labs, posts, settings] = await Promise.all([
     getCvData(false),
     getPublishedProjects(3),
     getPublishedBlogPosts(4),
+    getSiteSettings(),
   ]);
+  const tetOnMain = settings.tetMode === "all";
 
   const { profile, experiences, education, skills, certifications } = cvData;
   const allSkillChips = skills.flatMap((g) => g.items).slice(0, 8);
@@ -50,13 +54,18 @@ export default async function HomePage() {
       {/* Hero */}
       <section className="flex flex-wrap gap-14 items-center pt-6 pb-4">
         <div className="flex flex-col gap-[22px] flex-[1_1_520px] min-w-0">
-          {profile.eyebrow ? (
-            <span
-              className="font-mono-code font-semibold text-[13px]"
-              style={{ color: "var(--acc)" }}
-            >
-              {profile.eyebrow}
-            </span>
+          {(profile.eyebrow || tetOnMain) ? (
+            <div className="flex flex-wrap items-center gap-3">
+              {profile.eyebrow ? (
+                <span
+                  className="font-mono-code font-semibold text-[13px]"
+                  style={{ color: "var(--acc)" }}
+                >
+                  {profile.eyebrow}
+                </span>
+              ) : null}
+              {tetOnMain && <TetSpringBranchSeal />}
+            </div>
           ) : null}
           <HeroHeadline text={profile.headline} />
           <span style={{ color: "var(--mut)", fontSize: 18, lineHeight: 1.7 }}>

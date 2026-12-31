@@ -161,3 +161,52 @@ export const musicTrackSchema = z.object({
     ),
   mood: z.string().trim().max(80).optional().default(""),
 });
+
+export const lixiTierSchema = z.object({
+  label: z.string().trim().min(1).max(60),
+  amount: z.number().int().min(0).max(50_000_000),
+  count: z.number().int().min(1).max(200),
+});
+
+export const lixiCampaignCreateSchema = z.object({
+  title: z.string().trim().min(2, "Vui lòng nhập tiêu đề đợt lì xì").max(120),
+  code: z
+    .string()
+    .trim()
+    .max(60)
+    .optional()
+    .default(""),
+  hostMessage: z
+    .string()
+    .trim()
+    .max(400)
+    .optional()
+    .default("Chúc cậu năm mới vạn sự bình an, công việc hanh thông và luôn nhiều niềm vui!"),
+  mode: z.enum(["random", "fixed", "tiered"]),
+  totalSlots: z.number().int().min(1).max(200).optional().default(5),
+  totalBudget: z.number().int().min(0).max(100_000_000).optional().default(100_000),
+  minAmount: z.number().int().min(1000).max(50_000_000).optional().default(10_000),
+  maxAmount: z.number().int().min(1000).max(50_000_000).optional().default(50_000),
+  fixedAmount: z.number().int().min(0).max(50_000_000).optional().default(20_000),
+  tiers: z.array(lixiTierSchema).optional().default([]),
+  accessPin: z.string().trim().max(40).optional().default(""),
+  pinHint: z.string().trim().max(120).optional().default(""),
+  startsAt: z.string().nullable().optional().default(null),
+  expiresAt: z.string().nullable().optional().default(null),
+  showLeaderboardAmounts: z.boolean().optional().default(true),
+});
+
+export const lixiClaimDrawSchema = z.object({
+  recipientName: z.string().trim().min(1, "Nhập tên hoặc nickname của cậu nha").max(50),
+  pin: z.string().trim().max(40).optional().default(""),
+  deviceToken: z.string().trim().max(120).optional().default(""),
+});
+
+export const lixiBankSubmitSchema = z.object({
+  claimId: z.string().trim().min(1),
+  claimSecret: z.string().trim().max(120).optional().default(""),
+  bankCode: z.string().trim().max(20).optional().default(""),
+  bankAccount: z.string().trim().max(40).optional().default(""),
+  accountHolder: z.string().trim().max(80).optional().default(""),
+  wishMessage: z.string().trim().max(300).optional().default(""),
+});

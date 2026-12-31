@@ -41,6 +41,23 @@ export function formatFullDate(dateStr?: string | null): string {
   return `${p.day}/${p.month}/${p.year}`;
 }
 
+export function formatDateTime(dateStr?: string | null): string {
+  if (!dateStr) return "";
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return dateStr;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: VN_TZ,
+    hour: "2-digit",
+    minute: "2-digit",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value || "";
+  return `${get("hour")}:${get("minute")} · ${get("day")}/${get("month")}/${get("year")}`;
+}
+
 export function formatInputDate(dateStr?: string | null): string {
   const p = getVnDateParts(dateStr || new Date());
   if (!p) return new Date().toISOString().slice(0, 10);

@@ -198,3 +198,95 @@ export interface AnalyticsSummary {
   cvDownloads: number;
   dailyViews: Array<{ label: string; count: number }>;
 }
+
+export type LixiDrawMode = "random" | "fixed" | "tiered";
+export type LixiCampaignStatus = "active" | "paused" | "closed";
+
+export interface LixiTierConfig {
+  label: string;
+  amount: number;
+  count: number;
+}
+
+export interface LixiEnvelopeSlot {
+  amount: number;
+  tierLabel?: string;
+}
+
+export interface LixiCampaign {
+  id: string;
+  code: string;
+  title: string;
+  hostMessage: string;
+  mode: LixiDrawMode;
+  status: LixiCampaignStatus;
+  totalSlots: number;
+  claimedCount: number;
+  totalBudget: number;
+  claimedAmount: number;
+  minAmount?: number;
+  maxAmount?: number;
+  fixedAmount?: number;
+  tiers?: LixiTierConfig[];
+  remainingEnvelopes: LixiEnvelopeSlot[];
+  accessPin?: string;
+  pinHint?: string;
+  startsAt?: string | null;
+  expiresAt?: string | null;
+  showLeaderboardAmounts: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LixiClaim {
+  id: string;
+  campaignId: string;
+  campaignCode: string;
+  recipientName: string;
+  amount: number;
+  tierLabel?: string;
+  seal: string;
+  sealReading: string;
+  fortuneText: string;
+  wishMessage?: string;
+  bankCode?: string;
+  bankName?: string;
+  bankAccount?: string;
+  accountHolder?: string;
+  paid: boolean;
+  paidAt?: string | null;
+  deviceToken?: string;
+  ipHash?: string;
+  claimSecret?: string;
+  createdAt: string;
+}
+
+export interface PublicLixiCampaign {
+  id: string;
+  code: string;
+  title: string;
+  hostMessage: string;
+  mode: LixiDrawMode;
+  status: LixiCampaignStatus;
+  totalSlots: number;
+  claimedCount: number;
+  remainingCount: number;
+  requiresPin: boolean;
+  pinHint?: string;
+  startsAt?: string | null;
+  expiresAt?: string | null;
+  showLeaderboardAmounts: boolean;
+  createdAt: string;
+}
+
+export interface PublicLixiClaim {
+  id: string;
+  recipientName: string;
+  amount?: number;
+  tierLabel?: string;
+  seal: string;
+  wishMessage?: string;
+  paid: boolean;
+  isTopWinner?: boolean;
+  createdAt: string;
+}

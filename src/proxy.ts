@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const ME_ONLY_PREFIXES = ["/thoughts", "/gallery", "/music", "/me"];
+const ME_ONLY_PREFIXES = ["/thoughts", "/gallery", "/music", "/me", "/lixi"];
 const MAIN_ONLY_PREFIXES = ["/cv", "/projects", "/blog", "/contact"];
 
 function matchesPrefix(pathname: string, prefixes: string[]) {
