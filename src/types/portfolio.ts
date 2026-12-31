@@ -162,6 +162,8 @@ export interface MusicTrack {
   createdAt: string;
 }
 
+export type TetThemeMode = "off" | "me" | "all";
+
 export interface SiteSettings {
   siteTitle: string;
   siteDescription: string;
@@ -178,6 +180,7 @@ export interface SiteSettings {
   allowCvDownload: boolean;
   showGallery?: boolean;
   showMusic?: boolean;
+  tetMode?: TetThemeMode;
   updatedAt: string;
 }
 

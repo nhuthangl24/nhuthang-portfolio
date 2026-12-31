@@ -31,6 +31,97 @@ html.dark {
   color-scheme: dark;
 }
 
+/* ================= SEASONAL TẾT THEME PALETTES ================= */
+html[data-tet="me"],
+[data-tet="me"] {
+  --bg: #FBF6EC;
+  --surf: #FFFDF8;
+  --line: #EADAC3;
+  --ink: #241614;
+  --mut: #6B564D;
+  --acc: #C81E32;
+  --on: #FFFFFF;
+  --soft: #FCEAE6;
+  --pen-red: #C81E32;
+}
+
+html.dark[data-tet="me"],
+html.dark [data-tet="me"] {
+  --bg: #120D0C;
+  --surf: #1B1412;
+  --line: #332521;
+  --ink: #F5ECE6;
+  --mut: #B6A39B;
+  --acc: #F59E0B;
+  --on: #160F0D;
+  --soft: #281D19;
+  --pen-red: #FF6B7A;
+}
+
+html[data-tet="main"],
+[data-tet="main"] {
+  --acc: #B91C2E;
+  --on: #FFFFFF;
+  --soft: #FCEEEF;
+}
+
+html.dark[data-tet="main"],
+html.dark [data-tet="main"] {
+  --acc: #FBBF24;
+  --on: #14100C;
+  --soft: #241B17;
+}
+
+@keyframes tetPetalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.46;
+  }
+  88% {
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate3d(var(--drift, 42px), 106vh, 0) rotate(var(--spin, 310deg));
+    opacity: 0;
+  }
+}
+
+@keyframes tetSway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.tet-petal {
+  position: fixed;
+  top: -28px;
+  pointer-events: none;
+  z-index: 35;
+  opacity: 0;
+  animation: tetPetalFall var(--dur, 16s) linear var(--delay, 0s) infinite;
+}
+
+.tet-sway {
+  transform-origin: center center;
+  animation: tetSway 4.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tet-petal {
+    display: none;
+  }
+  .tet-sway {
+    animation: none;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

@@ -59,6 +59,14 @@ export function proxy(request: NextRequest) {
     );
   }
 
+  if (!isProductionMain && matchesPrefix(pathname, ME_ONLY_PREFIXES)) {
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-site-zone", "me");
+    return NextResponse.next({
+      request: { headers: requestHeaders },
+    });
+  }
+
   return NextResponse.next();
 }
 

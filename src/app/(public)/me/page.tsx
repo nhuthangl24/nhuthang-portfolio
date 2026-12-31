@@ -12,6 +12,7 @@ import { MusicCardCover } from "@/components/shared/MusicCardCover";
 import { HandwritingGreeting, HandwritingUnderline } from "@/components/shared/HandwritingGreeting";
 import { BoilingDoodle, InkArrowNote } from "@/components/shared/HandwrittenDoodle";
 import { NameStorySection } from "@/components/shared/NameStorySection";
+import { TetSpringBranchSeal } from "@/components/shared/TetDecorations";
 
 export const dynamic = "force-dynamic";
 
@@ -34,12 +35,14 @@ export default async function MeHomePage() {
     { cls: "bg-[#FFE2EC]", rot: "-rotate-[1.5deg]" },
   ];
 
+  const isTet = (settings.tetMode || "off") !== "off";
+
   return (
     <div className="flex flex-col gap-12">
       <section className="flex flex-col gap-3 pt-2">
-        <div className="flex items-center gap-3">
-          <HandwritingGreeting text="xin chào," />
-          <BoilingDoodle kind="coffee" always />
+        <div className="flex flex-wrap items-center gap-3">
+          <HandwritingGreeting text={isTet ? "chúc mừng năm mới," : "xin chào,"} />
+          {isTet ? <TetSpringBranchSeal /> : <BoilingDoodle kind="coffee" always />}
         </div>
         <h1 className="m-0 font-display font-bold text-[36px] sm:text-[44px] leading-[1.15] tracking-[-0.02em]">
           Góc nhỏ sau giờ làm

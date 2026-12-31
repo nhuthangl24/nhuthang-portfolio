@@ -143,6 +143,7 @@ export const siteSettingsSchema = z.object({
   allowCvDownload: z.boolean(),
   showGallery: z.boolean().optional().default(true),
   showMusic: z.boolean().optional().default(true),
+  tetMode: z.enum(["off", "me", "all"]).optional().default("off"),
 });
 
 export const musicTrackSchema = z.object({

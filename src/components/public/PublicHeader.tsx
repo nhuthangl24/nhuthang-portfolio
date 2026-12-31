@@ -4,17 +4,20 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { TetBlossomBadge } from "@/components/shared/TetDecorations";
 
 export function PublicHeader({
   allowThemeToggle = true,
   showGallery = true,
   showMusic = true,
   isMeZone = false,
+  tetActive = false,
 }: {
   allowThemeToggle?: boolean;
   showGallery?: boolean;
   showMusic?: boolean;
   isMeZone?: boolean;
+  tetActive?: boolean;
 }) {
   const MAIN_NAV_ITEMS = [
     { href: "/", label: "Home", mobileLabel: "Home", external: false },
@@ -94,6 +97,7 @@ export function PublicHeader({
             style={{ color: "inherit" }}
           >
             nhuthang<span style={{ color: "var(--acc)" }}>{isMeZone ? ".me" : "."}</span>
+            {tetActive && <TetBlossomBadge variant={isMeZone ? "peach" : "mai"} />}
           </Link>
 
           {/* Desktop Nav */}

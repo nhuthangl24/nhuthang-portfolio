@@ -222,6 +222,73 @@ export function AdminSettingsClient({ initialSettings }: { initialSettings: Site
         </div>
       </div>
 
+      {/* Seasonal Tet Theme */}
+      <div
+        className="rounded-[14px] p-6"
+        style={{ background: "var(--surf)", border: "1px solid var(--line)" }}
+      >
+        <div className="flex flex-col gap-3">
+          <div>
+            <h2 className="m-0 font-display font-bold text-[17px] leading-[1.3]">
+              Giao diện Tết (Không khí Xuân)
+            </h2>
+            <p className="m-0 mt-1 text-[13px]" style={{ color: "var(--mut)" }}>
+              Bật tông giấy xuân ấm, nhành đào/mai vẽ tay, ấn triện chữ Hán và phong bao lì xì đầu năm.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            {(
+              [
+                {
+                  value: "off",
+                  title: "Tắt (Mặc định)",
+                  desc: "Giao diện tiêu chuẩn quanh năm",
+                },
+                {
+                  value: "me",
+                  title: "Chỉ Góc riêng (me.)",
+                  desc: "Đậm chất Tết ở me. — giữ Portfolio nghiêm túc",
+                },
+                {
+                  value: "all",
+                  title: "Bật cả 2 trang",
+                  desc: "Tết ở me. + điểm sắc xuân nhẹ bên Portfolio",
+                },
+              ] as const
+            ).map((opt) => {
+              const active = (form.tetMode || "off") === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setForm({ ...form, tetMode: opt.value })}
+                  className="text-left rounded-[12px] p-3.5 cursor-pointer transition-all flex flex-col gap-1"
+                  style={{
+                    background: active ? "var(--soft)" : "var(--bg)",
+                    border: `1.5px solid ${active ? "var(--acc)" : "var(--line)"}`,
+                    color: "var(--ink)",
+                  }}
+                >
+                  <span className="text-[14px] font-semibold flex items-center justify-between gap-2">
+                    <span>{opt.title}</span>
+                    {active && (
+                      <span
+                        className="inline-block w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{ background: "var(--acc)" }}
+                      />
+                    )}
+                  </span>
+                  <span className="text-[12px] leading-[1.45]" style={{ color: "var(--mut)" }}>
+                    {opt.desc}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
       <div>
         <button
           type="submit"

@@ -23,30 +23,34 @@ export function HandwritingGreeting({ text = "xin chào," }: { text?: string }) 
     return () => observer.disconnect();
   }, []);
 
+  const vw = Math.max(220, Math.round(text.length * 16.8 + 24));
+  const lineEnd = Math.min(vw - 12, Math.max(152, Math.round(text.length * 15.2)));
+  const midX = Math.round(lineEnd * 0.5);
+
   return (
     <div ref={ref} className={writing ? "is-writing" : "is-waiting"}>
       <svg
-        viewBox="0 0 240 52"
-        className="h-[44px] sm:h-[50px] w-auto overflow-visible"
+        viewBox={`0 0 ${vw} 52`}
+        className="h-[42px] sm:h-[50px] w-auto max-w-full overflow-visible"
         aria-label={text}
       >
         <defs>
-          <mask id={`greet-mask-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="52">
+          <mask id={`greet-mask-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width={vw} height="52">
             <path
               className="ink-nib"
               pathLength={1}
               strokeWidth="52"
-              style={{ ["--at" as string]: "0s", ["--for" as string]: "0.85s" }}
-              d="M 0 26 L 240 24"
+              style={{ ["--at" as string]: "0s", ["--for" as string]: "0.95s" }}
+              d={`M 0 26 L ${vw} 24`}
             />
           </mask>
-          <mask id={`greet-line-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="52">
+          <mask id={`greet-line-${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width={vw} height="52">
             <path
               className="ink-nib"
               pathLength={1}
               strokeWidth="12"
-              style={{ ["--at" as string]: "0.5s", ["--for" as string]: "0.5s" }}
-              d="M 4 44 Q 80 39 162 43"
+              style={{ ["--at" as string]: "0.55s", ["--for" as string]: "0.52s" }}
+              d={`M 4 44 Q ${midX} 39 ${lineEnd} 43`}
             />
           </mask>
         </defs>
@@ -64,7 +68,7 @@ export function HandwritingGreeting({ text = "xin chào," }: { text?: string }) 
 
         <path
           mask={`url(#greet-line-${uid})`}
-          d="M 4 44 Q 80 39 162 43"
+          d={`M 4 44 Q ${midX} 39 ${lineEnd} 43`}
           fill="none"
           stroke="var(--acc)"
           strokeWidth="2.2"
