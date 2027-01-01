@@ -77,78 +77,16 @@ export default async function ProjectDetailPage({
         </div>
       </div>
 
-      {/* Topology / Image + Config Snippet */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-        <div
-          className="rounded-[14px] p-4 flex items-center justify-center overflow-hidden min-h-[260px]"
-          style={{ background: "var(--surf)", border: "1px solid var(--line)" }}
-        >
-          {lab.thumbnailUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={lab.thumbnailUrl}
-              alt={`Topology ${lab.title}`}
-              className="w-full max-h-[340px] object-contain rounded-[10px]"
-            />
-          ) : (
-            <svg
-              viewBox="0 0 480 420"
-              role="img"
-              aria-label={`Sơ đồ mạng ${lab.title}`}
-              className="w-full h-auto block"
-            >
-              <path d="M240 40L240 120" style={{ stroke: "var(--mut)" }} strokeWidth="1.5" fill="none" />
-              <path d="M240 120L240 205" style={{ stroke: "var(--mut)" }} strokeWidth="1.5" fill="none" />
-              <path d="M240 205L120 295" style={{ stroke: "var(--mut)" }} strokeWidth="1.5" fill="none" />
-              <path d="M240 205L360 295" style={{ stroke: "var(--mut)" }} strokeWidth="1.5" fill="none" />
-              <path d="M120 295L70 380" style={{ stroke: "var(--mut)" }} strokeWidth="1.5" fill="none" />
-              <path d="M120 295L190 380" style={{ stroke: "var(--mut)" }} strokeWidth="1.5" fill="none" />
-              <path d="M360 295L310 380" style={{ stroke: "var(--mut)" }} strokeWidth="1.5" fill="none" />
-              <path d="M360 295L420 380" style={{ stroke: "var(--mut)" }} strokeWidth="1.5" fill="none" />
-              {[
-                { x: 181, y: 18, w: 118, tx: 240, ty: 45, label: "INTERNET" },
-                { x: 181, y: 98, w: 118, tx: 240, ty: 125, label: "FIREWALL" },
-                { x: 181, y: 183, w: 118, tx: 240, ty: 210, label: "CORE-SW" },
-                { x: 61, y: 273, w: 118, tx: 120, ty: 300, label: "ACCESS-1" },
-                { x: 301, y: 273, w: 118, tx: 360, ty: 300, label: "ACCESS-2" },
-                { x: 22, y: 358, w: 96, tx: 70, ty: 385, label: "VLAN 10" },
-                { x: 142, y: 358, w: 96, tx: 190, ty: 385, label: "VLAN 20" },
-                { x: 262, y: 358, w: 96, tx: 310, ty: 385, label: "VLAN 30" },
-                { x: 372, y: 358, w: 96, tx: 420, ty: 385, label: "WIFI" },
-              ].map((node) => (
-                <g key={node.label}>
-                  <rect
-                    x={node.x}
-                    y={node.y}
-                    width={node.w}
-                    height="44"
-                    rx="10"
-                    style={{ fill: "var(--surf)", stroke: "var(--acc)" }}
-                    strokeWidth="1.5"
-                  />
-                  <text
-                    x={node.tx}
-                    y={node.ty}
-                    textAnchor="middle"
-                    className="font-mono-code font-semibold text-[13px]"
-                    style={{ fill: "var(--ink)" }}
-                  >
-                    {node.label}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          )}
-        </div>
-
+      {/* Optional Config Snippet (no redundant topology image box) */}
+      {lab.configSnippet && lab.configSnippet.trim() && (
         <div className="flex flex-col min-w-0">
           <CodeBlock
-            code={lab.configSnippet || "! No sample config"}
-            header={lab.configHeader || "switch · sample config"}
-            className="h-full my-0 flex flex-col"
+            code={lab.configSnippet}
+            header={lab.configHeader || "sample config"}
+            className="my-0 flex flex-col"
           />
         </div>
-      </div>
+      )}
 
       {/* 3 Detail Cards */}
       <div className="flex flex-wrap gap-5">

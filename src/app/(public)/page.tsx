@@ -6,7 +6,6 @@ import {
   getSiteSettings,
 } from "@/services/firestore";
 import { formatShortDate } from "@/lib/utils/format";
-import { LabTopologySvg } from "@/components/public/LabTopologySvg";
 import { Reveal } from "@/components/shared/Reveal";
 import { HeroHeadline } from "@/components/shared/HeroHeadline";
 import { HandwritingUnderline } from "@/components/shared/HandwritingGreeting";
@@ -177,49 +176,54 @@ export default async function HomePage() {
             No published projects yet.
           </div>
         ) : (
-          <div className="flex flex-wrap gap-[18px]">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-[18px]">
             {labs.map((lab) => (
               <Link
                 key={lab.id}
                 href={`/projects/${lab.slug}`}
-                className="card-hover flex-[1_1_300px] min-w-0 rounded-[14px] overflow-hidden no-underline hover:no-underline"
+                className="card-hover min-w-0 rounded-[14px] p-5 flex flex-col justify-between gap-3.5 no-underline hover:no-underline"
                 style={{
                   background: "var(--surf)",
                   border: "1px solid var(--line)",
                   color: "var(--ink)",
                 }}
               >
-                <div
-                  className="h-[150px] flex items-center justify-center overflow-hidden"
-                  style={{ background: "var(--soft)" }}
-                >
-                  {lab.thumbnailUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={lab.thumbnailUrl}
-                      alt={lab.title}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <LabTopologySvg variant={lab.topologyVariant} />
-                  )}
-                </div>
-                <div className="flex flex-col gap-2.5 p-5">
-                  <b className="font-display font-bold text-[20px]">{lab.title}</b>
+                <div className="flex flex-col gap-2">
+                  {lab.category ? (
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="font-mono-code text-[11.5px] font-semibold px-2 py-0.5 rounded-[5px]"
+                        style={{ background: "var(--soft)", color: "var(--acc)" }}
+                      >
+                        {lab.category}
+                      </span>
+                      {lab.sourceUrl ? (
+                        <span
+                          className="font-mono-code text-[11.5px]"
+                          style={{ color: "var(--mut)" }}
+                        >
+                          GitHub ↗
+                        </span>
+                      ) : null}
+                    </div>
+                  ) : null}
+                  <b className="font-display font-bold text-[19px] leading-[1.35]">
+                    {lab.title}
+                  </b>
                   <span style={{ color: "var(--mut)", fontSize: 14, lineHeight: 1.7 }}>
                     {lab.summary}
                   </span>
-                  <div className="flex flex-wrap gap-2">
-                    {lab.technologies.slice(0, 4).map((tech) => (
-                      <span
-                        key={tech}
-                        className="font-mono-code text-[12px] px-2.5 py-[5px] rounded-[6px] whitespace-nowrap"
-                        style={{ background: "var(--soft)", color: "var(--ink)" }}
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {lab.technologies.slice(0, 4).map((tech) => (
+                    <span
+                      key={tech}
+                      className="font-mono-code text-[12px] px-2.5 py-[5px] rounded-[6px] whitespace-nowrap"
+                      style={{ background: "var(--soft)", color: "var(--ink)" }}
+                    >
+                      {tech}
+                    </span>
+                  ))}
                 </div>
               </Link>
             ))}
