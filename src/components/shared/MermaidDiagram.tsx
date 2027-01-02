@@ -33,14 +33,22 @@ export function MermaidDiagram({ chart }: { chart: string }) {
         const mermaid = await loadMermaidFromCdn();
         const isDark =
           typeof document !== "undefined" &&
-          document.documentElement.getAttribute("data-theme") === "dark";
+          (document.documentElement.classList.contains("dark") ||
+            document.documentElement.getAttribute("data-theme") === "dark");
 
         mermaid.initialize({
           startOnLoad: false,
           securityLevel: "strict",
           theme: isDark ? "dark" : "default",
-          fontFamily: "inherit",
-          flowchart: { htmlLabels: true, curve: "basis" },
+          fontFamily:
+            'var(--font-be-vietnam-pro), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+          flowchart: {
+            htmlLabels: false,
+            curve: "basis",
+            padding: 18,
+            nodeSpacing: 44,
+            rankSpacing: 52,
+          },
           sequence: { mirrorActors: false, messageMargin: 28 },
         });
 
@@ -70,7 +78,7 @@ export function MermaidDiagram({ chart }: { chart: string }) {
     if (observer && typeof document !== "undefined") {
       observer.observe(document.documentElement, {
         attributes: true,
-        attributeFilter: ["data-theme"],
+        attributeFilter: ["class", "data-theme"],
       });
     }
 
@@ -103,10 +111,27 @@ export function MermaidDiagram({ chart }: { chart: string }) {
   }
 
   return (
-    <figure
-      className="my-5 rounded-[14px] p-4 sm:p-5 overflow-x-auto flex justify-center"
-      style={{ background: "var(--surf)", border: "1px solid var(--line)" }}
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
+    <>
+      <style>{`
+        .mermaid-fig svg {
+          max-width: 100%;
+          height: auto;
+        }
+        .mermaid-fig foreignObject {
+          overflow: visible;
+        }
+        .mermaid-fig p,
+        .mermaid-fig span,
+        .mermaid-fig div {
+          margin: 0 !important;
+          line-height: 1.35 !important;
+        }
+      `}</style>
+      <figure
+        className="mermaid-fig my-5 rounded-[14px] p-4 sm:p-5 overflow-x-auto flex justify-center"
+        style={{ background: "var(--surf)", border: "1px solid var(--line)" }}
+        dangerouslySetInnerHTML={{ __html: svg }}
+      />
+    </>
   );
 }
